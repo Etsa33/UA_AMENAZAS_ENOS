@@ -1,0 +1,27 @@
+{
+  "version": "2026-12-10",
+  "nota": "Rutas relativas a la raíz del sitio. En la fase institucional basta con cambiar 'url' (por ejemplo, a un servicio WFS/OGC API o a teselas vectoriales) sin reconstruir la aplicación.",
+  "capas": {
+    "dpa_lista":    { "url": "data/dpa_lista.json",          "carga": "inicio",    "nota": "códigos, nombres, extensión y punto de etiqueta para filtros y coropletas" },
+    "provincias":   { "url": "data/dpa_provincias.geojson",  "carga": "inicio" },
+    "cantones":     { "url": "data/dpa_cantones.geojson",    "carga": "inicio" },
+    "parroquias":   { "url": "data/dpa_parroquias.geojson",  "carga": "demanda" },
+    "ua":           { "url": "data/ua_oct2026.json",         "carga": "inicio", "corte": "Octubre 2026" },
+    "susc_inundaciones": { "url": "data/susc_inundaciones.geojson", "carga": "demanda", "opacidad": 0.6,
+      "colores": { "Media": "#00C5FF", "Alta": "#005CE6" } },
+    "susc_movimientos_masa": { "url": "data/susc_movimientos_masa_imagenes.json", "tipo": "imagen", "carga": "demanda", "opacidad": 0.6,
+      "colores": { "Media": "#E60000", "Alta": "#E69800", "Muy Alta": "#730000" } },
+    "coropletas": { "opacidad": 0.4,
+      "rampas": {
+        "inund": ["#dde5ef", "#a9bad3", "#6f88ad", "#3e5a85"],
+        "movma": ["#fbe3c4", "#f5b56e", "#e8862f", "#b35806"],
+        "multi": ["#e7e1f1", "#b7a7d6", "#8467b5", "#54278f"] } },
+    "alojamientos": { "url": "data/alojamientos_temporales.geojson", "carga": "demanda",
+      "colores": { "mtdh": "#454193", "otros": "#8a8fa3" } },
+    "advertencia":  { "url": "data/advertencia_inamhi_92.geojson", "carga": "demanda", "opacidad": 0.6,
+      "colores": { "Medio": "#FFE500", "Alto": "#F8931F", "Muy Alto": "#E30713", "Crecida": { "contorno": "#1E9FD8", "relleno": "tramado" } } },
+    "enos_caf":     { "url": "data/enos_caf_72_82_97.geojson", "carga": "demanda" },
+    "gfm_manabi":   { "url": "data/gfm_inundacion_20261205_manabi.geojson", "carga": "demanda" },
+    "gfm_guayas":   { "url": "data/gfm_inundacion_20261205_guayas.geojson", "carga": "demanda" }
+  }
+}

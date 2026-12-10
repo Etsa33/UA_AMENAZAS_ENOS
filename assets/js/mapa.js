@@ -1,0 +1,115 @@
+// Mapa base, controles (zoom, escala, norte, leyenda) y límites DPA.
+import { estado, on, cargar, esc } from './nucleo.js';
+
+export let map;
+const BASES = {
+  osm: () => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
+  claro: () => L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap · © <a href="https://carto.com/attributions">CARTO</a>' }),
+  sat: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }),
+};
+let base;
+
+export function iniciarMapa() {
+  map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 5 }).setView([-1.6, -78.6], 7);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  L.control.zoom({ position: 'topleft', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(map);
+  L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
+  const norte = L.control({ position: 'topleft' });
+  norte.onAdd = () => {
+    const d = L.DomUtil.create('div', 'north');
+    d.title = 'Norte';
+    d.innerHTML = '<svg viewBox="0 0 22 34"><text x="11" y="10" text-anchor="middle" font-size="10" font-weight="800" fill="#454193" font-family="Montserrat">N</text><path d="M11 12 L17 32 L11 27 L5 32 Z" fill="#454193"/><path d="M11 12 L11 27 L5 32 Z" fill="#8A84D6"/></svg>';
+    return d;
+  };
+  norte.addTo(map);
+  // panes: orden de dibujo
+  [['coropleta', 370], ['etiquetas', 640], ['crecida', 600], ['amenaza', 380], ['respuesta', 390], ['advertencia', 395], ['dpa', 420], ['seleccion', 430], ['puntos', 610]]
+    .forEach(([n, z]) => { map.createPane(n); map.getPane(n).style.zIndex = z; });
+  map.getPane('dpa').style.pointerEvents = 'none';
+  map.getPane('etiquetas').style.pointerEvents = 'none';
+  map.getPane('seleccion').style.pointerEvents = 'none';
+  cambiarBase('osm');
+  iniciarLeyenda();
+  return map;
+}
+
+export function cambiarBase(k) {
+  if (base) map.removeLayer(base);
+  base = BASES[k]().addTo(map);
+}
+
+// ---------------- límites DPA ----------------
+const estiloDpa = {
+  prov: { color: '#454193', weight: 1.6, opacity: 0.9, fill: false },
+  can: { color: '#454193', weight: 0.9, opacity: 0.7, fill: false, dashArray: '4 3' },
+  par: { color: '#6d68b8', weight: 0.6, opacity: 0.6, fill: false, dashArray: '2 3' },
+};
+const capaDpa = {};
+let resaltado;
+
+export async function iniciarDpa() {
+  const [prov, can] = await Promise.all([cargar('provincias'), cargar('cantones')]);
+  capaDpa.prov = L.geoJSON(prov, { pane: 'dpa', style: estiloDpa.prov, interactive: false }).addTo(map);
+  capaDpa.can = L.geoJSON(can, { pane: 'dpa', style: estiloDpa.can, interactive: false });
+  map.on('zoomend', visibilidadDpa);
+  visibilidadDpa();
+  on('territorio', resaltarTerritorio);
+}
+
+async function visibilidadDpa() {
+  const z = map.getZoom();
+  toggle(capaDpa.can, z >= 8 || !!estado.prov);
+  if (z >= 10 || estado.can) {
+    if (!capaDpa.par) capaDpa.par = L.geoJSON(await cargar('parroquias'), { pane: 'dpa', style: estiloDpa.par, interactive: false });
+    toggle(capaDpa.par, true);
+  } else if (capaDpa.par) toggle(capaDpa.par, false);
+}
+const toggle = (l, si) => (si ? !map.hasLayer(l) && l.addTo(map) : map.hasLayer(l) && map.removeLayer(l));
+
+// resalta el territorio filtrado y acerca el mapa a su extensión
+async function resaltarTerritorio(t) {
+  if (resaltado) { map.removeLayer(resaltado); resaltado = null; }
+  visibilidadDpa();
+  if (!t) { map.flyTo([-1.6, -78.6], 7, { duration: 0.6 }); return; }
+  const [o, s, e, n] = t.bbox;
+  map.flyToBounds([[s, o], [n, e]], { padding: [30, 30], duration: 0.6 });
+  const fuente = { prov: 'provincias', can: 'cantones', par: 'parroquias' }[t.nivel];
+  const campo = { prov: 'DPA_PROVIN', can: 'DPA_CANTON', par: 'DPA_PARROQ' }[t.nivel];
+  const gj = await cargar(fuente);
+  const f = gj.features.find((x) => x.properties[campo] === t.codigo);
+  if (f) resaltado = L.geoJSON(f, { pane: 'seleccion', interactive: false, style: { color: '#FFC60A', weight: 3.5, fill: false } }).addTo(map);
+}
+
+// ---------------- leyenda centrada y minimizable ----------------
+// refleja lo que está seleccionado en el panel izquierdo; sin fuentes (van en «Fuentes y notas técnicas»)
+const entradas = new Map(); // clave -> { html, orden }
+let lgBody;
+function iniciarLeyenda() {
+  const d = document.createElement('div');
+  d.className = 'legend centro';
+  d.innerHTML = '<div class="lg-h"><span>Leyenda</span><button title="Minimizar o expandir la leyenda">–</button></div><div class="lg-b"></div>';
+  lgBody = d.querySelector('.lg-b');
+  d.querySelector('.lg-h').onclick = () => {
+    d.classList.toggle('min');
+    d.querySelector('button').textContent = d.classList.contains('min') ? '+' : '–';
+  };
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  document.querySelector('.escena').appendChild(d);
+  pintarLeyenda();
+}
+// orden: 10 coropletas · 20 susceptibilidad · 30 otras capas · 40 puntos
+export function leyenda(clave, html, orden = 30) {
+  if (html) entradas.set(clave, { html, orden }); else entradas.delete(clave);
+  pintarLeyenda();
+}
+function pintarLeyenda() {
+  if (!lgBody) return;
+  const lim = '<div class="lg-grupo"><h4>Límites</h4><div class="row"><span class="sw" style="border:2px solid #454193;background:#fff"></span>Provincia</div>' +
+    '<div class="row"><span class="sw" style="border:1.5px dashed #454193;background:#fff"></span>Cantón</div>' +
+    '<div class="row"><span class="sw" style="border:1px dotted #6d68b8;background:#fff"></span>Parroquia</div></div>';
+  lgBody.innerHTML = [...entradas.values()].sort((a, b) => a.orden - b.orden).map((e) => `<div class="lg-grupo">${e.html}</div>`).join('') + lim;
+}
+export const filaLeyenda = (color, txt, extra = '') => `<div class="row"><span class="sw" style="background:${color};${extra}"></span>${esc(txt)}</div>`;

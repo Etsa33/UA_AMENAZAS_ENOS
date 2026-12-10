@@ -1,0 +1,121 @@
+// Interfaz general: panel de filtros (botón de tres líneas), módulos, filtros territoriales,
+// panel de indicadores y pie de fuentes desplegable.
+import { estado, emitir, on, cargar, esc, $ } from './nucleo.js';
+import { map, cambiarBase } from './mapa.js';
+import { apagarInterruptores, encenderMarcadas } from './capas.js';
+
+let DPA, MODULOS = {};
+
+export async function iniciarInterfaz(modulos) {
+  MODULOS = modulos;
+  // ---- paneles ----
+  const ajustar = () => setTimeout(() => map.invalidateSize(), 260);
+  if (window.innerWidth < 760) document.body.classList.remove('panel-abierto', 'info-abierta');
+  $('btnPanel').onclick = () => {
+    const ab = document.body.classList.toggle('panel-abierto');
+    $('btnPanel').setAttribute('aria-expanded', ab); ajustar();
+  };
+  $('btnInfo').onclick = () => { document.body.classList.toggle('info-abierta'); ajustar(); };
+  $('btnPie').onclick = () => {
+    const ab = $('pie').classList.toggle('abierto');
+    $('btnPie').setAttribute('aria-expanded', ab);
+  };
+  document.querySelectorAll('#segBase .seg-btn').forEach((b) => (b.onclick = () => {
+    document.querySelectorAll('#segBase .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+    cambiarBase(b.dataset.base);
+  }));
+
+  // ---- tarjetas de cada módulo ----
+  const cont = $('tarjetasModulo');
+  for (const m of Object.values(MODULOS)) {
+    const div = document.createElement('div');
+    div.className = 'tarjetas'; div.dataset.mod = m.id; div.hidden = m.id !== estado.modulo;
+    div.innerHTML = m.tarjetas();
+    cont.appendChild(div);
+    m.cont = div;
+  }
+  document.querySelectorAll('.mod-btn').forEach((b) => (b.onclick = () => cambiarModulo(b.dataset.mod)));
+
+  // ---- filtros territoriales (DPA MDG 17.07.2026) ----
+  DPA = await cargar('dpa_lista');
+  llenar($('fProv'), DPA.prov.filter((p) => /^\d{2}$/.test(p[0])), 'Todas');
+  $('fProv').onchange = () => fijarTerritorio('prov', $('fProv').value);
+  $('fCan').onchange = () => fijarTerritorio('can', $('fCan').value);
+  $('fPar').onchange = () => fijarTerritorio('par', $('fPar').value);
+  $('btnLimpiar').onclick = limpiar;
+  on('limpiar', () => fijarTerritorio('prov', ''));
+
+  for (const m of Object.values(MODULOS)) await m.iniciar?.(m.cont);
+  cambiarModulo(estado.modulo, true);
+}
+
+function llenar(sel, filas, todos) {
+  filas = [...filas].sort((a, b) => a[1].localeCompare(b[1], 'es'));
+  sel.innerHTML = `<option value="">${todos}</option>` + filas.map((r) => `<option value="${r[0]}">${esc(r[1])}</option>`).join('');
+}
+
+function fijarTerritorio(nivel, codigo) {
+  if (nivel === 'prov') {
+    estado.prov = codigo; estado.can = ''; estado.par = '';
+    $('fProv').value = codigo;
+    llenar($('fCan'), DPA.can.filter((c) => c[2] === codigo), 'Todos'); $('fCan').disabled = !codigo;
+    llenar($('fPar'), [], 'Todas'); $('fPar').disabled = true;
+  } else if (nivel === 'can') {
+    estado.can = codigo; estado.par = '';
+    $('fCan').value = codigo;
+    llenar($('fPar'), DPA.par.filter((p) => p[2] === codigo), 'Todas'); $('fPar').disabled = !codigo;
+  } else { estado.par = codigo; $('fPar').value = codigo; }
+  const t = territorioActual();
+  $('ambito').innerHTML = t ? `${esc(t.nombre)}<small>${esc(t.ruta)}</small>` : 'Nivel nacional<small>Ecuador</small>';
+  emitir('territorio', t);
+  emitir('filtros');
+}
+
+// selecciona un territorio desde el mapa (clic en la coropleta), actualizando los filtros
+export function irATerritorio(nivel, codigo) {
+  if (nivel === 'prov') return fijarTerritorio('prov', codigo);
+  const c = nivel === 'can' ? DPA.can.find((r) => r[0] === codigo) : DPA.can.find((r) => r[0] === DPA.par.find((p) => p[0] === codigo)?.[2]);
+  if (!c) return;
+  if (estado.prov !== c[2]) fijarTerritorio('prov', c[2]);
+  if (nivel === 'can' || estado.can !== c[0]) fijarTerritorio('can', c[0]);
+  if (nivel === 'par') fijarTerritorio('par', codigo);
+}
+export const dpa = () => DPA;
+
+// territorio más detallado seleccionado: { nivel, codigo, nombre, ruta, bbox }
+export function territorioActual() {
+  const p = DPA.prov.find((r) => r[0] === estado.prov);
+  const c = DPA.can.find((r) => r[0] === estado.can);
+  const q = DPA.par.find((r) => r[0] === estado.par);
+  if (q) return { nivel: 'par', codigo: q[0], nombre: `Parroquia ${q[1]}`, ruta: `${c[1]} · ${p[1]}`, bbox: q[3] };
+  if (c) return { nivel: 'can', codigo: c[0], nombre: `Cantón ${c[1]}`, ruta: p[1], bbox: c[3] };
+  if (p) return { nivel: 'prov', codigo: p[0], nombre: `Provincia ${p[1]}`, ruta: 'Ecuador', bbox: p[2] };
+  return null;
+}
+export const nombreTerritorio = () => territorioActual()?.nombre || 'Nivel nacional';
+
+function limpiar() { emitir('limpiar'); }
+
+function cambiarModulo(id, inicial = false) {
+  const prev = MODULOS[estado.modulo];
+  if (!inicial && prev && prev.id !== id) { apagarInterruptores(prev.cont); prev.salir?.(); }
+  estado.modulo = id;
+  document.body.classList.remove('mod-prev', 'mod-prep', 'mod-resp');
+  document.body.classList.add(`mod-${id}`);
+  document.querySelectorAll('.mod-btn').forEach((b) => b.classList.toggle('active', b.dataset.mod === id));
+  document.querySelectorAll('.tarjetas').forEach((d) => (d.hidden = d.dataset.mod !== id));
+  const m = MODULOS[id];
+  encenderMarcadas(m.cont);
+  m.entrar?.();
+  pintarPie(m);
+  emitir('filtros');
+}
+
+// ---- pie: fuentes y notas técnicas del módulo activo ----
+function pintarPie(m) {
+  $('pieResumen').textContent = m.fuentes.map((f) => f[0]).join(' · ');
+  $('pieCuerpo').innerHTML =
+    `<h5>Fuentes – ${esc(m.titulo)}</h5><ul>${m.fuentes.map(([c, d]) => `<li><b>${esc(c)}:</b> ${esc(d)}</li>`).join('')}</ul>` +
+    `<h5>Notas técnicas</h5><ul>${m.notas.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` +
+    `<h5>Elaboración</h5><ul><li>Dirección de Gestión de Información y Datos (DGID) – Subsecretaría de Gestión de Datos y Estudios (SGDE) – Ministerio de Trabajo y Desarrollo Humano (MTDH).</li></ul>`;
+}

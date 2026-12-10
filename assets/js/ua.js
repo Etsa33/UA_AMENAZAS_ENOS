@@ -1,0 +1,21 @@
+// Unidades de Atención (corte octubre 2026): decodifica el JSON compacto y filtra por territorio.
+import { estado, cargar } from './nucleo.js';
+
+export let UA = [];
+export let UA_META = {};
+
+export async function cargarUA() {
+  const d = await cargar('ua');
+  UA_META = { corte: d.corte, fuente: d.fuente };
+  UA = d.rows.map((r) => Object.fromEntries(d.fields.map((f, i) => [f, r[i]])));
+  UA.forEach((u) => { u.expuesta = u.multiamena === 'Sí'; });
+  return UA;
+}
+
+// la parroquia se cruza por cod_cc: la capa MDG solo tiene cabeceras cantonales y parroquias rurales
+export const enTerritorio = (u) =>
+  (!estado.prov || u.dpa_prov === estado.prov) &&
+  (!estado.can || u.dpa_can === estado.can) &&
+  (!estado.par || u.cod_cc === estado.par);
+
+export const suma = (lista, campo) => lista.reduce((s, u) => s + (+u[campo] || 0), 0);

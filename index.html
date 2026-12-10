@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geoportal de Gestión de Riesgos · MTDH</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+<link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body class="mod-prev panel-abierto info-abierta">
+<header class="topbar">
+  <div class="brand">
+    <button class="hamb" id="btnPanel" title="Mostrar u ocultar los filtros" aria-label="Mostrar u ocultar los filtros" aria-expanded="true">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand-text">
+      <h1>Geoportal de Gestión de Riesgos · Unidades de Atención del MTDH</h1>
+      <p>Subsecretaría de Gestión de Datos y Estudios · Dirección de Gestión de Información y Datos</p>
+    </div>
+  </div>
+  <img class="logo-gob" src="assets/img/logo_encabezado.png" alt="Gobierno del Ecuador · Ministerio de Trabajo y Desarrollo Humano">
+</header>
+
+<main class="escena">
+  <div id="map"></div>
+  <!-- tramado inclinado de la zona de crecida (usado por .crecida-rayado) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="rayado-crecida" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(45)">
+        <rect width="9" height="9" fill="#1E9FD8" fill-opacity=".10"/>
+        <line x1="0" y1="0" x2="0" y2="9" stroke="#1E9FD8" stroke-width="3.2"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- ============ PANEL IZQUIERDO (filtros) ============ -->
+  <aside class="panel panel-izq" id="panelIzq" aria-label="Filtros">
+    <nav class="modulos" role="tablist">
+      <button class="mod-btn active" data-mod="prev" role="tab">Prevención</button>
+      <button class="mod-btn" data-mod="prep" role="tab">Preparación</button>
+      <button class="mod-btn" data-mod="resp" role="tab">Respuesta</button>
+    </nav>
+
+    <section class="card">
+      <h2><span class="dot"></span>Filtros territoriales</h2>
+      <label>Provincia<select id="fProv"><option value="">Todas</option></select></label>
+      <label>Cantón<select id="fCan" disabled><option value="">Todos</option></select></label>
+      <label>Parroquia<select id="fPar" disabled><option value="">Todas</option></select></label>
+    </section>
+
+    <!-- tarjetas propias de cada módulo (se completan desde assets/js/modulos/) -->
+    <div id="tarjetasModulo"></div>
+
+    <section class="card">
+      <h2><span class="dot"></span>Mapa base</h2>
+      <div class="seg" id="segBase">
+        <button class="seg-btn active" data-base="osm">OpenStreetMap</button>
+        <button class="seg-btn" data-base="claro">Claro</button>
+        <button class="seg-btn" data-base="sat">Satélite</button>
+      </div>
+    </section>
+
+    <button class="btn btn-outline full" id="btnLimpiar">Limpiar filtros</button>
+  </aside>
+
+  <!-- ============ PANEL DERECHO (indicadores) ============ -->
+  <button class="info-toggle" id="btnInfo" title="Mostrar u ocultar los indicadores" aria-label="Mostrar u ocultar los indicadores">›</button>
+  <aside class="panel panel-der" id="panelDer" aria-label="Indicadores">
+    <div class="ambito" id="ambito">Nivel nacional</div>
+    <div id="infoModulo"></div>
+  </aside>
+
+  <!-- ============ FUENTES Y NOTAS (desplegable) ============ -->
+  <footer class="pie" id="pie">
+    <button class="pie-barra" id="btnPie" aria-expanded="false">
+      <span class="pie-tit">Fuentes y notas técnicas</span>
+      <span class="pie-res" id="pieResumen"></span>
+      <span class="pie-ico">▲</span>
+    </button>
+    <div class="pie-cuerpo" id="pieCuerpo"></div>
+  </footer>
+</main>
+
+<div class="loading" id="loading"><div class="spinner"></div><span id="loadingTxt">Cargando datos…</span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
