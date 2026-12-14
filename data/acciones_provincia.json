@@ -1,0 +1,215 @@
+{
+"periodo": "Del 29/08/2026 al 08/12/2026",
+"corte": "08/12/2026",
+"fuente": "Subsecretaría Territorial (análisis de alertas); kits del registro de entregas (hasta el 18/11/2026) y del aplicativo ENOS; ayuda memoria del bono de contingencia; base territorial de afectaciones por lluvias. Matriz de unidades CDI y CNH afectadas.",
+"nota": "Cada acción conserva su unidad; no se suman entre sí",
+"provincias": {
+"01": {
+"cantones": "Camilo Ponce Enríquez, Cuenca, Gualaceo, Oña",
+"brigadas": 0,
+"kits": 1656,
+"bono_nucleos": 20,
+"bono_monto": 6079.8,
+"familias_habilitadas": 24,
+"monto_articulacion": 7300.88
+},
+"02": {
+"cantones": "Caluma, Chillanes, Echeandía, Guaranda, Las Naves, San Miguel",
+"brigadas": 1,
+"kits": 1793,
+"bono_nucleos": 39,
+"bono_monto": 11872.25,
+"familias_habilitadas": 63,
+"monto_articulacion": 19191.05
+},
+"04": {
+"cantones": "Bolívar, Mira, Tulcán",
+"brigadas": 0,
+"kits": 1682,
+"bono_nucleos": 9,
+"bono_monto": 2736.14,
+"familias_habilitadas": 9,
+"monto_articulacion": 2736.14
+},
+"03": {
+"cantones": "Azogues",
+"brigadas": 0,
+"kits": 3,
+"bono_nucleos": 0,
+"bono_monto": 0.0,
+"familias_habilitadas": 0,
+"monto_articulacion": 0.0
+},
+"06": {
+"cantones": "Riobamba",
+"brigadas": 0,
+"kits": 7,
+"bono_nucleos": 2,
+"bono_monto": 607.98,
+"familias_habilitadas": 17,
+"monto_articulacion": 5185.75
+},
+"05": {
+"cantones": "Latacunga",
+"brigadas": 0,
+"kits": 250,
+"bono_nucleos": 1,
+"bono_monto": 305.27,
+"familias_habilitadas": 3,
+"monto_articulacion": 915.81
+},
+"07": {
+"cantones": "Balsas, El Guabo, Huaquillas, Pasaje, Santa Rosa, Zaruma",
+"brigadas": 3,
+"kits": 739,
+"bono_nucleos": 4478,
+"bono_monto": 1361717.78,
+"familias_habilitadas": 6972,
+"monto_articulacion": 2122810.28
+},
+"08": {
+"cantones": "Eloy Alfaro, Esmeraldas, Muisne, Quinindé, San Lorenzo",
+"brigadas": 1,
+"kits": 5397,
+"bono_nucleos": 6090,
+"bono_monto": 1850358.25,
+"familias_habilitadas": 6316,
+"monto_articulacion": 1919077.93
+},
+"20": {
+"cantones": "Santa Cruz",
+"brigadas": 0,
+"kits": 2227,
+"bono_nucleos": 2727,
+"bono_monto": 1494599.22,
+"familias_habilitadas": 3239,
+"monto_articulacion": 1775864.18
+},
+"09": {
+"cantones": "Balao, Balzar, Daule, Durán, Guayaquil, Milagro, Palestina, Salitre, Santa Lucía",
+"brigadas": 6,
+"kits": 14380,
+"bono_nucleos": 3770,
+"bono_monto": 1146784.42,
+"familias_habilitadas": 5406,
+"monto_articulacion": 1645744.2
+},
+"10": {
+"cantones": "Ibarra",
+"brigadas": 0,
+"kits": 498,
+"bono_nucleos": 7,
+"bono_monto": 2126.88,
+"familias_habilitadas": 8,
+"monto_articulacion": 2430.87
+},
+"11": {
+"cantones": "Espíndola, Loja, Pindal, Quilanga",
+"brigadas": 0,
+"kits": 79,
+"bono_nucleos": 2,
+"bono_monto": 606.93,
+"familias_habilitadas": 43,
+"monto_articulacion": 13123.0
+},
+"12": {
+"cantones": "Baba, Babahoyo, Montalvo, Quevedo",
+"brigadas": 1,
+"kits": 1294,
+"bono_nucleos": 9936,
+"bono_monto": 3028080.42,
+"familias_habilitadas": 14645,
+"monto_articulacion": 4465573.68
+},
+"13": {
+"cantones": "Chone, Flavio Alfaro, Manta, Montecristi, Pedernales, Portoviejo, San Vicente, Santa Ana, Tosagua",
+"brigadas": 0,
+"kits": 1063,
+"bono_nucleos": 347,
+"bono_monto": 105442.76,
+"familias_habilitadas": 1572,
+"monto_articulacion": 479354.63
+},
+"14": {
+"cantones": "Huamboya, Morona, Sucúa, Taisha",
+"brigadas": 0,
+"kits": 228,
+"bono_nucleos": 0,
+"bono_monto": 0.0,
+"familias_habilitadas": 0,
+"monto_articulacion": 0.0
+},
+"15": {
+"cantones": "Archidona, Tena",
+"brigadas": 0,
+"kits": 180,
+"bono_nucleos": 0,
+"bono_monto": 0.0,
+"familias_habilitadas": 0,
+"monto_articulacion": 0.0
+},
+"16": {
+"cantones": "Mera, Pastaza",
+"brigadas": 0,
+"kits": 7,
+"bono_nucleos": 1,
+"bono_monto": 303.99,
+"familias_habilitadas": 1,
+"monto_articulacion": 303.99
+},
+"17": {
+"cantones": "Distrito Metropolitano de Quito, Pedro Vicente Maldonado, Rumiñahui, San Miguel de los Bancos",
+"brigadas": 0,
+"kits": 64,
+"bono_nucleos": 15,
+"bono_monto": 4564.97,
+"familias_habilitadas": 17,
+"monto_articulacion": 5175.51
+},
+"24": {
+"cantones": "La Libertad, Salinas, Santa Elena",
+"brigadas": 0,
+"kits": 1546,
+"bono_nucleos": 11,
+"bono_monto": 3346.45,
+"familias_habilitadas": 53,
+"monto_articulacion": 16162.67
+},
+"23": {
+"cantones": "Santo Domingo",
+"brigadas": 0,
+"kits": 519,
+"bono_nucleos": 6,
+"bono_monto": 1823.94,
+"familias_habilitadas": 6,
+"monto_articulacion": 1823.94
+},
+"21": {
+"cantones": "Shushufindi",
+"brigadas": 0,
+"kits": 44,
+"bono_nucleos": 0,
+"bono_monto": 0.0,
+"familias_habilitadas": 0,
+"monto_articulacion": 0.0
+},
+"18": {
+"cantones": "Ambato",
+"brigadas": 0,
+"kits": 17,
+"bono_nucleos": 0,
+"bono_monto": 0.0,
+"familias_habilitadas": 0,
+"monto_articulacion": 0.0
+},
+"19": {
+"cantones": "Centinela del Cóndor, El Pangui",
+"brigadas": 0,
+"kits": 11,
+"bono_nucleos": 0,
+"bono_monto": 0.0,
+"familias_habilitadas": 0,
+"monto_articulacion": 0.0
+}
+}
+}
