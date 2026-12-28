@@ -4,6 +4,7 @@
 import { esc, $, cargando } from './nucleo.js';
 import { nombreTerritorio, territorioActual } from './interfaz.js';
 import { haySeleccion } from './seleccion.js';
+import { institucion } from './alojamientos.js';
 import { UA_META } from './ua.js';
 
 const MORADO = 'FF454193';
@@ -113,23 +114,13 @@ export const COLS_ALOJ = [
   ['calif', 'Calificación', 12], ['f_calif', 'Fecha de calificación', 13], ['zona', 'Zona', 9],
   ['prov', 'Provincia', 16], ['canton', 'Cantón', 18], ['parroq', 'Parroquia', 20], ['sector', 'Sector', 24],
   ['cap_pers', 'Capacidad (personas)', 11], ['cap_fam', 'Capacidad (familias)', 11],
+  [institucion, 'Institución a la que pertenece (según el nombre)', 34],
   [(p) => (p.mtdh === 1 ? 'Sí' : 'No'), 'Vinculado al MTDH', 11], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11],
 ];
 
 export const COLS_ACT = [
-  ['nom', 'Nombre del alojamiento', 44], ['tipo', 'Tipo', 18], ['prov', 'Provincia', 16], ['canton', 'Cantón', 18], ['parroq', 'Parroquia', 22],
+  ['nom', 'Nombre del alojamiento', 44], ['tipo', 'Tipo', 18], [institucion, 'Institución a la que pertenece (según el nombre)', 34],
+  ['prov', 'Provincia', 16], ['canton', 'Cantón', 18], ['parroq', 'Parroquia', 22],
   [(a) => a.apertura.split('-').reverse().join('/'), 'Fecha de apertura', 12], ['fam', 'Familias alojadas', 10], ['per', 'Personas alojadas', 10],
   ['ubic', 'Ubicación', 24], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11],
-];
-
-const fechaEv = (e) => e.f.split('-').reverse().join('/');
-export const COLS_EV = [
-  ['id', 'N.º de evento SNGR', 10], [fechaEv, 'Fecha del evento', 11],
-  [(e) => (e.am === 'I' ? 'Inundaciones' : 'Movimientos en masa'), 'Amenaza', 18], ['tipo', 'Tipo de evento', 18],
-  ['prov', 'Provincia', 16], ['can', 'Cantón', 18], ['par', 'Parroquia', 22], ['cod_cc', 'Código parroquia (MDG)', 11], ['sector', 'Sector', 30],
-  ['af', 'Personas afectadas', 10], ['fd', 'Familias damnificadas', 11], ['dm', 'Personas damnificadas', 11], ['fa', 'Personas fallecidas', 10],
-  ['ev', 'Personas evacuadas', 10], ['al', 'Personas albergadas', 10], ['va', 'Viviendas afectadas', 10], ['vd', 'Viviendas destruidas', 10],
-  [(e) => (e.ca || []).join('; '), 'Cuerpos de agua citados', 26],
-  [(e) => (e.lat != null ? 'Sí' : 'No'), 'Coordenada validada en la parroquia', 13],
-  [(e) => (e.ult ? 'Sí' : 'No'), 'Última semana', 9], ['lat', 'Latitud', 10], ['lon', 'Longitud', 10],
 ];

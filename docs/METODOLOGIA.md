@@ -28,7 +28,7 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 
 ### 4.0 Afectación territorial: capas visibles al entrar
 
-Se muestran las UA, los alojamientos activos y la inundación GFM. Los eventos SNGR se encienden con su casilla.
+Se muestra solo la inundación GFM. Los eventos SNGR con 10 o más familias damnificadas, los alojamientos activos, las UA y las UA cerradas (negro) o suspendidas (amarillo) se encienden con su casilla. Al elegir «Última semana», los eventos palpitan.
 
 - **Alojamientos activos:** tabla «Alojamientos Temporales Abiertos» del SITREP 170 (27/12/2026, 19h30): 44 alojamientos, 781 familias y 2.381 personas. Es la fuente que indica el visor El Niño de Alertas Ecuador. El SITREP no publica coordenadas: 14 se ubicaron con la base de alojamientos calificados de la SNGR (mismo nombre y cantón) y 30 tienen **ubicación referencial**, en el centro poblado de su parroquia o recinto.
 - **Cifras nacionales y provinciales:** SITREP. **Por cantón y parroquia:** matriz de eventos, que es menos reciente.
@@ -47,7 +47,7 @@ Fuente: base de eventos peligrosos de la SNGR (Google Sheets), descargada con `0
 
 Resultado al 24/12/2026: 3.167 eventos (2.259 de inundaciones y 908 de movimientos en masa); 2.673 con coordenada validada.
 
-**En el mapa y el Excel** solo constan los 237 eventos con **10 o más familias damnificadas** (223 inundaciones y 14 movimientos en masa; 208 tienen punto), agrupados por separado según la amenaza. Los totales por cantón y parroquia consideran todos los eventos.
+**En el mapa** solo constan los 237 eventos con **10 o más familias damnificadas** (223 inundaciones y 14 movimientos en masa; 208 tienen punto), agrupados por separado según la amenaza. Los totales por cantón y parroquia consideran todos los eventos. No se ofrece la descarga de eventos hasta consultar con la SNGR.
 
 ### 4.2 Cuerpos de agua en crecida
 
@@ -72,7 +72,11 @@ Brigadas, kits y bono de contingencia por provincia, del 29/08/2026 al 08/12/202
 
 ## 5. Descargas
 
-Se generan en el navegador con los filtros activos (territorio, selección por polígono y filtros del módulo). Cada Excel incluye una hoja CRITERIOS con la fecha de generación, la fecha de corte, los filtros, las fuentes y las notas. Las hojas de UA, alojamientos y eventos incluyen latitud y longitud.
+Se generan en el navegador con los filtros activos (territorio, selección por polígono y filtros del módulo). Cada Excel incluye una hoja CRITERIOS con la fecha de generación, la fecha de corte, los filtros, las fuentes y las notas. Las hojas de UA y alojamientos incluyen latitud y longitud. El Excel de alojamientos temporales de Respuesta tiene las pestañas «Activos» y «Calificados»; la institución se identifica por el nombre del alojamiento, porque la base de la SNGR no trae ese dato, y debe verificarse.
+
+### 5.1 Coropletas de Respuesta
+
+Personas damnificadas (rosado) y afectadas (tomate) en 5 clases por cortes naturales (Jenks). En todas las coropletas, los territorios en cero o sin información van en blanco con transparencia.
 
 ## 6. Protección de datos
 

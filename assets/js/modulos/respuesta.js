@@ -5,9 +5,9 @@ import { on, estado, cargar, cargando, esc, fmt, $ } from '../nucleo.js';
 import { map, leyenda } from '../mapa.js';
 import { interruptor, conectarInterruptores, muestraEnos } from '../capas.js';
 import { UA, UA_META, enTerritorio, suma } from '../ua.js';
-import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ, COLS_ACT, COLS_EV } from '../descargas.js';
+import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ, COLS_ACT } from '../descargas.js';
 import { casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos, renderer } from '../puntos.js';
-import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, modoAlojamientos } from '../alojamientos.js';
+import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, NOTA_INST } from '../alojamientos.js';
 import { verEv, COL_EV, NOM_EV, cargarEventos, eventosFiltrados, eventosGraves, MIN_FAM, pintarEventos, fFecha } from '../eventos.js';
 import { verAct, cargarActivos, activosFiltrados, pintarActivos } from '../activos.js';
 import { haySeleccion } from '../seleccion.js';
@@ -15,7 +15,7 @@ import { irATerritorio, dpa } from '../interfaz.js';
 import { botonInamhi, COL_ESTADO } from './preparacion.js';
 import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, NOTA_ALERTA, alertaNacional, kpi, barra, franja } from './comun.js';
 
-const ver = { exp: true, noexp: true, fino: true }; // UA visibles desde el inicio
+const ver = { exp: false, noexp: false, fino: true }; // UA apagadas al inicio
 const verEstado = { activo: false };
 let SIT = null, ACC = null, EVD = null, VIV = null, grupoEst = null;
 
@@ -23,7 +23,7 @@ function pintarEstado(l, mostrar = true) {
   if (grupoEst) { map.removeLayer(grupoEst); grupoEst = null; }
   if (!mostrar || !verEstado.activo) { leyenda('estado_ua', null); return; }
   const af = l.filter((u) => u.estado_ua === 'Cerrada' || u.estado_ua === 'Suspendida');
-  grupoEst = L.layerGroup(af.map((u) => L.circleMarker([u.lat, u.lon], { pane: 'puntos', renderer, radius: 6, color: '#fff', weight: 1.5,
+  grupoEst = L.layerGroup(af.map((u) => L.circleMarker([u.lat, u.lon], { pane: 'puntos', renderer, radius: 6.5, color: u.estado_ua === 'Suspendida' ? '#1F2937' : '#fff', weight: 1.8,
     fillColor: COL_ESTADO[u.estado_ua], fillOpacity: 0.95 }).bindTooltip(`${esc(u.nombre)} · ${esc(u.estado_ua)}${u.atencion_ua ? ` (${esc(u.atencion_ua)})` : ''}`, { className: 'tt', direction: 'top' }))).addTo(map);
   leyenda('estado_ua', `<h4>Estado de atención (08/12/2026)</h4>${['Cerrada', 'Suspendida'].map((k) => `<div class="row"><span class="pt" style="background:${COL_ESTADO[k]};border:1.5px solid #fff;box-shadow:0 0 0 1px ${COL_ESTADO[k]}"></span>UA ${k.toLowerCase()}</div>`).join('')}`, 42);
 }
@@ -50,7 +50,7 @@ export default {
   ],
   notas: [
     'Las cifras del SITREP y las de la matriz de eventos no coinciden: el SITREP incluye todos los eventos por lluvias y es más reciente; la matriz permite ver cada evento, cantón y parroquia, y aquí solo se toman inundaciones y movimientos en masa. Para reportar totales use el SITREP.',
-    'El mapa, la lista de mayor impacto y el Excel de eventos incluyen solo eventos con 10 o más familias damnificadas. Los totales de la matriz por cantón y parroquia consideran todos los eventos, para no omitir personas fallecidas o afectadas en eventos menores.',
+    'El mapa y la lista de mayor impacto incluyen solo eventos con 10 o más familias damnificadas. Los totales de la matriz por cantón y parroquia consideran todos los eventos, para no omitir personas fallecidas o afectadas en eventos menores.',
     'El SITREP no publica las coordenadas de los alojamientos activos. Se usan las de la base de alojamientos calificados de la SNGR cuando coinciden el nombre y el cantón; en los demás casos el punto se ubica en el centro poblado de la parroquia y se indica como ubicación referencial.',
     'Eventos incluidos: inundaciones; movimientos en masa de origen hidrometeorológico (deslizamiento, aluvión, hundimiento, socavamiento, caídas por lluvias, entre otros); y lluvias intensas o granizadas cuya descripción menciona inundación o movimiento en masa. Se eliminan duplicados (misma fecha, parroquia, amenaza y sector).',
     'Un evento se dibuja como punto solo si su coordenada se ubica dentro de la parroquia declarada (MDG 2026; las parroquias urbanas se asignan a su cabecera cantonal). Los eventos sin coordenada válida se cuentan en los indicadores por su parroquia declarada, pero no se dibujan ni entran en la selección por polígono.',
@@ -65,17 +65,6 @@ export default {
   ],
   tarjetas: () => `
     <section class="card">
-      <h2><span class="dot"></span>Unidades de Atención</h2>
-      <label class="chk"><input type="checkbox" id="estOn"><span class="pt" style="background:${COL_ESTADO.Cerrada}"></span>UA cerradas y suspendidas <b class="n" id="nEst"></b></label>
-      ${casillasPuntos('Resp', true)}
-    </section>
-    <section class="card">
-      <h2><span class="dot"></span>Alojamientos temporales</h2>
-      <label class="chk"><input type="checkbox" id="actOn" checked><span class="act mini"></span>Alojamientos activos <b class="n" id="nAct"></b></label>
-      <p class="note" id="actNota"></p>
-      ${casillaAlojamientos('Resp', 'Alojamientos calificados')}
-    </section>
-    <section class="card">
       <h2><span class="dot"></span>Inundación y referencias</h2>
       ${interruptor('gfm', 'background:#E0101A;opacity:.85', true)}
       ${interruptor('enos_caf', muestraEnos())}
@@ -89,12 +78,21 @@ export default {
       <div class="seg-mini" id="evPer" style="margin-left:0"><button type="button" data-p="todo" class="active">Todo el período</button><button type="button" data-p="ult">Última semana</button></div>
       <p class="note" id="evNota"></p>
     </section>
+    <section class="card">
+      <h2><span class="dot"></span>Alojamientos temporales</h2>
+      <label class="chk"><input type="checkbox" id="actOn"><span class="act mini"></span>Alojamientos activos <b class="n" id="nAct"></b></label>
+      <p class="note" id="actNota"></p>
+      ${casillaAlojamientos('Resp', 'Alojamientos calificados')}
+    </section>
+    <section class="card">
+      <h2><span class="dot"></span>Unidades de Atención</h2>
+      <label class="chk"><input type="checkbox" id="estOn"><span class="pt" style="background:${COL_ESTADO.Cerrada}"></span>UA cerradas y suspendidas <b class="n" id="nEst"></b></label>
+      ${casillasPuntos('Resp')}
+    </section>
     ${tarjetaDescargas([
-      { id: 'dRespEv', txt: 'Eventos (10 o más familias)', tipo: 'xlsx' },
       { id: 'dRespUA', txt: 'Unidades de Atención', tipo: 'xlsx' },
-      { id: 'dRespAct', txt: 'Alojamientos activos', tipo: 'xlsx' },
-      { id: 'dRespAloj', txt: 'Alojamientos calificados', tipo: 'xlsx' },
-    ], 'Con selección por polígono solo se incluyen eventos con coordenada validada.')}`,
+      { id: 'dRespAloj', txt: 'Alojamientos temporales', tipo: 'xlsx' },
+    ], 'El Excel de alojamientos trae dos pestañas: activos y calificados.')}`,
   async iniciar(cont) {
     conectarInterruptores(cont);
     conectarPuntos('Resp', ver, () => this.actualizar());
@@ -117,21 +115,16 @@ export default {
       cont.querySelectorAll('#evPer button').forEach((x) => x.classList.toggle('active', x.dataset.p === 'todo'));
       if (estado.modulo === 'resp') this.actualizar();
     });
-    const critEv = () => [['Eventos incluidos', `Con ${MIN_FAM} o más familias damnificadas`], ['Amenazas', ['I', 'M'].filter((k) => verEv[k]).map((k) => NOM_EV[k]).join(' y ') || 'Ninguna'],
-      ['Período', verEv.periodo === 'todo' ? `Del ${fFecha(EVD.desde)} al ${fFecha(EVD.hasta)}` : `Última semana (siete días hasta el ${fFecha(EVD.hasta)})`],
-      ['Descarga de la base SNGR', EVD.descarga]];
     conectarDescargas({
-      dRespEv: async () => { await this.entrar(); const ev = eventosGraves(eventosFiltrados()); return descargarExcel({ base: 'eventos_sngr', titulo: 'Eventos peligrosos SNGR: inundaciones y movimientos en masa', criterios: critEv(), fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'Eventos', columnas: COLS_EV, filas: ev }] }); },
       dRespUA: () => descargarExcel({ base: 'UA_respuesta', titulo: 'Unidades de Atención: estado de atención, exposición e inundación observada', criterios: [['Corte de UA', UA_META.corte], ['Estado de atención', 'Reportado al 08/12/2026 (CDI y CNH)']], fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: UA.filter(enTerritorio) }] }),
-      dRespAct: async () => { const A = await cargarActivos(); return descargarExcel({ base: 'alojamientos_activos', titulo: 'Alojamientos temporales activos', criterios: [['Fuente', `SNGR, SITREP ${A.sitrep}, ${fFecha(A.fecha)}, ${A.hora}`], ['Ubicación', 'Referencial: el SITREP no publica coordenadas y el punto está en el centro poblado de la parroquia']], fuentes: this.fuentes, hojas: [{ nombre: 'Alojamientos activos', columnas: COLS_ACT, filas: activosFiltrados() }] }); },
-      dRespAloj: async () => descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales', criterios: [['Alojamientos', modoAlojamientos('Resp')]], fuentes: this.fuentes, hojas: [{ nombre: 'Alojamientos', columnas: COLS_ALOJ, filas: await alojamientosFiltrados('Resp') }] }),
+      dRespAloj: async () => { const A = await cargarActivos(); return descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales: activos y calificados', criterios: [['Activos', `SNGR, SITREP ${A.sitrep}, ${fFecha(A.fecha)}, ${A.hora}`], ['Calificados', 'SNGR, alojamientos temporales calificados (todos los del territorio)'], ['Institución a la que pertenece', NOTA_INST], ['Ubicación de los activos', 'Referencial: el SITREP no publica coordenadas y el punto está en el centro poblado de la parroquia']], fuentes: this.fuentes, hojas: [{ nombre: 'Activos', columnas: COLS_ACT, filas: activosFiltrados() }, { nombre: 'Calificados', columnas: COLS_ALOJ, filas: await alojamientosFiltrados('Resp', true) }] }); },
     });
   },
   async entrar() {
     if (EVD && ACC) return;
     cargando(true, 'Cargando eventos y acciones…');
     try { [SIT, EVD, ACC, VIV] = await Promise.all([cargar('data/sitrep.json'), cargarEventos(), cargar('acciones'), cargar('viviendas').catch(() => null), cargarActivos()]); } finally { cargando(false); }
-    $('evNota').innerHTML = `Matriz SNGR, del ${esc(fFecha(EVD.desde))} (alerta roja nacional) al ${esc(fFecha(EVD.hasta))}. Los círculos agrupan eventos: haga clic para acercarse. Solo se dibujan los que tienen coordenada válida.`;
+    $('evNota').innerHTML = `Matriz SNGR, del ${esc(fFecha(EVD.desde))} (alerta roja nacional) al ${esc(fFecha(EVD.hasta))}. Los círculos agrupan eventos: haga clic para acercarse. Solo se dibujan los que tienen coordenada válida. Al elegir «Última semana», los eventos palpitan.`;
     const A = await cargarActivos();
     $('actNota').innerHTML = `SNGR, SITREP ${esc(A.sitrep)} (${esc(fFecha(A.fecha))}). Ícono blanco: ubicación referencial en la parroquia (${A.alojamientos.filter((a) => !a.ubic.startsWith('Confirmada')).length} de ${A.alojamientos.length}).`;
     if (estado.modulo === 'resp') this.actualizar();

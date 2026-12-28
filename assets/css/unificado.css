@@ -36,9 +36,15 @@ body.panel-abierto .hamb span:nth-child(2){opacity:1}
 .con-sub .franja,.con-sub .escena{display:none}
 
 /* eventos agrupados por amenaza y alojamientos activos */
-.gr{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;color:#fff;font:700 12px/1 inherit;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);box-sizing:border-box}
-.ev-p{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);box-sizing:border-box;flex:none}
-.ev-i{background:#1565C0}.ev-m{background:#8D5524}.ev-p.ult{border-color:#FFC60A}
+.gr{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.6),0 1px 8px 3px rgba(0,0,0,.22);box-sizing:border-box}
+.ev-p{position:relative;display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(255,255,255,.6),0 1px 6px 2px rgba(0,0,0,.25);box-sizing:border-box;flex:none}
+.ev-i{background:#1565C0;--ev:#1565C0}.ev-m{background:#8D5524;--ev:#8D5524}
+/* última semana: el evento palpita */
+.late{animation:latido 1.4s ease-in-out infinite}
+.late::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--ev);animation:onda 1.4s ease-out infinite;pointer-events:none}
+@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes onda{0%{transform:scale(1);opacity:.85}100%{transform:scale(2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.late,.late::after{animation:none}}
 .act{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:#00796B;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);box-sizing:border-box;flex:none}
 .act svg{width:14px;height:14px;fill:#fff}
 .act-ref{background:#fff;border-color:#00796B}.act-ref svg{fill:#00796B}

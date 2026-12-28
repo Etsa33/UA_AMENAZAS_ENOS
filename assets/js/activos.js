@@ -1,9 +1,10 @@
 // Alojamientos temporales ACTIVOS (abiertos) según el SITREP más reciente de la SNGR: 04_alojamientos_activos.py
 import { cargar, esc, fmt, estado } from './nucleo.js';
 import { map, leyenda } from './mapa.js';
+import { institucion } from './alojamientos.js';
 import { enSeleccion } from './seleccion.js';
 
-export const verAct = { activo: true };
+export const verAct = { activo: false };
 export let ACT = null;
 let grupo = null;
 const fFecha = (s) => s.split('-').reverse().join('/');
@@ -17,7 +18,7 @@ export const activosFiltrados = () => (ACT ? ACT.alojamientos.filter((a) => (!es
 const fila = (k, v) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`;
 const ficha = (a) => `<div class="pop"><h3>${esc(a.nom)}</h3>
   <div style="font-size:11px;color:#5a6072;margin-bottom:6px"><b style="color:#00796B">Alojamiento activo</b> · ${esc(a.tipo)}</div>
-  <table>${fila('Provincia', a.prov)}${fila('Cantón', a.canton)}${fila('Parroquia', a.parroq)}${fila('Apertura', fFecha(a.apertura))}
+  <table>${fila('Provincia', a.prov)}${fila('Cantón', a.canton)}${fila('Parroquia', a.parroq)}${fila('Institución (según el nombre)', institucion(a))}${fila('Apertura', fFecha(a.apertura))}
   ${fila('Familias alojadas', fmt(a.fam))}${fila('Personas alojadas', fmt(a.per))}${fila('Ubicación en el mapa', a.ubic)}
   ${fila('Fuente', `SNGR, SITREP ${ACT.sitrep} (${fFecha(ACT.fecha)}, ${ACT.hora})`)}</table></div>`;
 

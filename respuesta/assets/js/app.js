@@ -611,7 +611,7 @@
   }
 
   // ---------------- 2. asistencia humanitaria entregada: personas damnificadas y afectadas (SitRep SNGR) y entregas efectivas ----------------
-  const COL_DAM = '#B3261E', COL_AFE = '#F0A35C', COL_ENTR = '#1B7FB8';
+  const COL_DAM = '#BF5370', COL_AFE = '#FAA24E', COL_ENTR = '#1B7FB8';
   const DEM_TXT = { impactadas: 'Personas damnificadas y afectadas', damnificadas: 'Personas damnificadas', afectadas: 'Personas afectadas' };
   const entrSel = () => { const pol = poligonoSel(); return ENTR.filter((x) => enProvCan(x) && (!estado.par || x.cod_parroquia === pol)); };
   function panelDem() {
@@ -676,7 +676,7 @@
   const SEM = [{ txt: 'Déficit crítico', det: 'menos de 50 %', color: '#E04A55' }, { txt: 'Déficit parcial', det: '50 % a menos de 100 %', color: '#F48B34' },
     { txt: 'Disponibilidad suficiente', get det() { return `100 %, hasta ${nf.format(MAX_KITS)} kits`; }, color: '#45AD6F' }, { txt: 'Para redistribución', get det() { return `100 % y más de ${nf.format(MAX_KITS)} kits`; }, color: '#B57EDC' }];
   const pct = (v) => `${nf.format(Math.floor(v))} %`; // hacia abajo: nunca muestra 100 % si falta stock
-  const SIN_DEM = { txt: 'Sin familias damnificadas', color: 'transparent' };
+  const SIN_DEM = { txt: 'Sin familias damnificadas', color: '#FFFFFF' };
   // las alertas usan siempre el mínimo y el umbral de redistribución; la cobertura puede calcularse con las familias damnificadas
   const reqFam = () => estado.mod === 'bre' && estado.bre === 'cobertura' && estado.req === 'fam';
   const brechas = (fam = reqFam()) => DISP.map((r) => {
@@ -747,8 +747,8 @@
 
   // ---------------- coropletas ----------------
   // todas las coropletas: 0 transparente y tres categorías [mínimo, texto]; el valor toma la última cuyo mínimo alcanza
-  const RAMPA = { impactadas: ['#F4A79D', '#D64B3C', '#7F1710'], damnificadas: ['#F4A79D', '#D64B3C', '#7F1710'], afectadas: ['#FBC081', '#E87F1E', '#8A4204'], comp: ['#BBA9E4', '#7C5FC2', '#3B2478'], disp: ['#90CDD5', '#2E8E9E', '#0B4A57'], cap: ['#D3CEF2', '#A297E0', '#6A5CC0'] };
-  const CORTES = { cap: () => [[1, '1 – 100'], [101, '101 – 1.000'], [1001, 'Más de 1.000']], dem: () => [[1, '1 – 1.000'], [1001, '1.001 – 15.000'], [15001, 'Más de 15.000']], comp: () => [[1, '1 – 20'], [21, '21 – 50'], [51, 'Más de 50']],
+  const RAMPA = { impactadas: ['#FFDFFA', '#ECB1C8', '#D6829B', '#BF5370', '#A31545'], damnificadas: ['#FFDFFA', '#ECB1C8', '#D6829B', '#BF5370', '#A31545'], afectadas: ['#FDEFD5', '#FDD6AA', '#FBBC7F', '#FAA24E', '#F28C12'], comp: ['#BBA9E4', '#7C5FC2', '#3B2478'], disp: ['#90CDD5', '#2E8E9E', '#0B4A57'], cap: ['#D3CEF2', '#A297E0', '#6A5CC0'] };
+  const CORTES = { cap: () => [[1, '1 – 100'], [101, '101 – 1.000'], [1001, 'Más de 1.000']], dem: () => { const J = jenks(DEMANDA.map((d) => +d[estado.dem]).filter((x) => x > 0), 5); return J.map((m, i) => { const a = i ? J[i - 1] + 1 : 1; return [a, a === m ? nf.format(m) : `${nf.format(a)} – ${nf.format(m)}`]; }); }, comp: () => [[1, '1 – 20'], [21, '21 – 50'], [51, 'Más de 50']],
     disp: () => [[1, `1 – ${nf.format(MIN_KITS - 1)}`], [MIN_KITS, `${nf.format(MIN_KITS)} – ${nf.format(MAX_KITS)}`], [MAX_KITS + 1, `Más de ${nf.format(MAX_KITS)}`]] };
   // mapa de centros de acopio (un módulo): amarillo a marrón, blanco sin stock y cortes naturales de Jenks
   const RAMPA_CEN = ['#FFEC9E', '#EE9A3A', '#7A1F12'];
@@ -762,7 +762,7 @@
     return [...new Set(out)];
   }
   function coroSpec() {
-    const v = vista(), clas = (f, r, cero = '0') => { const c = f(); return { clases: [{ txt: cero, color: 'transparent' }, ...c.map(([, txt], i) => ({ txt, color: r[i] }))], color: (x) => (x > 0 ? r[c.reduce((a, [m], i) => (x >= m ? i : a), 0)] : 'transparent') }; };
+    const v = vista(), clas = (f, r, cero = '0') => { const c = f(); return { clases: [{ txt: cero, color: '#FFFFFF' }, ...c.map(([, txt], i) => ({ txt, color: r[i] }))], color: (x) => (x > 0 ? r[c.reduce((a, [m], i) => (x >= m ? i : a), 0)] : '#FFFFFF') }; };
     const prov = (L, k) => new Map(L.map((r) => [r.cod_prov, Number(r[k])]));
     if (v === 'cap') { // stock de los centros de acopio: provincia y, con el filtro, cantón o parroquia
       if (!$('cCoro').checked) return null;
@@ -784,8 +784,8 @@
     }
     if (v === 'bre') {
       const al = estado.bre === 'alertas', m = new Map(brechas().map((x) => [x.cod_prov, x.sem.color])), mitad = Math.ceil(MIN_KITS / 2); // mismo semáforo en los dos mapas y en los cuadros
-      return { titulo: al ? 'Alertas de stock' : `Cobertura potencial · ${reqFam() ? '1 kit por familia damnificada' : `mínimo de ${MIN_KITS} kits`}`, campo: 'DPA_PROVIN', feats: DPA.prov.features, val: m, color: (c) => c,
-        clases: al ? [{ txt: `Necesita adquirir: menos de ${mitad} kits`, color: SEM[0].color }, { txt: `Necesita adquirir: ${mitad} a ${MIN_KITS - 1} kits`, color: SEM[1].color }, { txt: `Stock suficiente: ${MIN_KITS} a ${nf.format(MAX_KITS)} kits`, color: SEM[2].color }, { txt: `Necesita redistribución: más de ${nf.format(MAX_KITS)} kits`, color: SEM[3].color }]
+      return { titulo: al ? 'Alertas de stock' : `Cobertura potencial · ${reqFam() ? '1 kit por familia damnificada' : `mínimo de ${MIN_KITS} kits`}`, campo: 'DPA_PROVIN', feats: DPA.prov.features, val: m, color: (c) => c || '#FFFFFF',
+        clases: al ? [{ txt: `Necesita adquirir: menos de ${mitad} kits`, color: SEM[0].color }, { txt: `Necesita adquirir: ${mitad} a ${MIN_KITS - 1} kits`, color: SEM[1].color }, { txt: `Stock suficiente: ${MIN_KITS} a ${nf.format(MAX_KITS)} kits`, color: SEM[2].color }, { txt: `Necesita redistribución: más de ${nf.format(MAX_KITS)} kits`, color: SEM[3].color }, { txt: 'Sin información', color: '#FFFFFF' }]
           : [...SEM, ...(reqFam() ? [SIN_DEM] : [])].map((x) => ({ txt: x.det ? `${x.txt} (${x.det})` : x.txt, color: x.color })) };
     }
     return null;
@@ -797,8 +797,8 @@
     if (capaCoro) { map.removeLayer(capaCoro); capaCoro = null; }
     const e = coroSpec(); if (!e) return;
     rendCoro ||= L.svg({ pane: 'coro' });
-    capaCoro = L.geoJSON({ type: 'FeatureCollection', features: e.feats.filter((f) => e.val.has(f.properties[e.campo])) }, { pane: 'coro', renderer: rendCoro, interactive: false,
-      style: (f) => ({ stroke: true, color: '#fff', weight: 0.8, fillColor: e.color(e.val.get(f.properties[e.campo])), fillOpacity: opCoro() }) }).addTo(map);
+    capaCoro = L.geoJSON({ type: 'FeatureCollection', features: e.feats }, { pane: 'coro', renderer: rendCoro, interactive: false,
+      style: (f) => { const c = e.color(e.val.get(f.properties[e.campo])); return { stroke: true, color: '#fff', weight: 0.8, fillColor: c, fillOpacity: c === '#FFFFFF' ? Math.min(0.5, opCoro()) : opCoro() }; } }).addTo(map);
   }
 
   // ---------------- esferas de entregas efectivas (área proporcional a los kits) ----------------
@@ -813,15 +813,16 @@
     });
     return (f._centro = [mejor[1], mejor[2]]);
   }
-  let capaEntr, escEntr = null; // escEntr: escala vigente para la leyenda
+  let capaEntr, zEntr = false, escEntr = null; // escEntr: escala vigente para la leyenda
   function pintarEntregas() {
+    if (!zEntr) { zEntr = true; let lejos = map.getZoom() < 7; map.on('zoomend', () => { const l = map.getZoom() < 7; if (l !== lejos) { lejos = l; pintarEntregas(); pintarLeyenda(); } }); } // esferas más pequeñas al ver todo el país
     capaEntr ||= L.layerGroup().addTo(map); capaEntr.clearLayers(); escEntr = null;
     if (vista() !== 'dem' || !$('cEntr').checked) return;
     const [niv, campo, ck, feats] = estado.can ? ['par', 'DPA_PARROQ', 'cod_parroquia', DPA.par.features] : estado.prov ? ['can', 'DPA_CANTON', 'cod_canton', DPA.can.features] : ['prov', 'DPA_PROVIN', 'cod_prov', DPA.prov.features];
     const r = entrSel(), val = sumarPor(r, (x) => x[ck], 'kits'), fam = sumarPor(r, (x) => x[ck], 'familias');
     const L1 = feats.filter((f) => val.get(f.properties[campo]) > 0).map((f) => ({ f, k: f.properties[campo], v: val.get(f.properties[campo]) })).sort((a, b) => b.v - a.v);
     if (!L1.length) return;
-    const max = L1[0].v, rMax = innerWidth < 760 ? 14 : 24, radio = (v) => Math.max(rMax / 5, rMax * Math.sqrt(v / max)), red = (x) => { const p = 10 ** Math.floor(Math.log10(x)); return Math.floor(x / p) * p; };
+    const max = L1[0].v, rMax = map.getZoom() < 7 ? 8 : innerWidth < 760 ? 10 : 15, radio = (v) => Math.max(rMax / 5, rMax * Math.sqrt(v / max)), red = (x) => { const p = 10 ** Math.floor(Math.log10(x)); return Math.floor(x / p) * p; };
     escEntr = { radio, ref: [...new Set([max, max / 4, max / 20].filter((x) => x >= 1).map(red))] };
     rendPuntos ||= L.svg({ pane: 'puntos' });
     L1.forEach(({ f, k, v }) => {

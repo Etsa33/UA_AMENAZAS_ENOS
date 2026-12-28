@@ -13,7 +13,7 @@ let ADV = null, FECHA_EST = '08/12/2026';
 const ver = nuevoVer();
 const filtro = { serv: '', mod: '' };
 const c = () => CONFIG.capas.advertencia.colores;
-export const COL_ESTADO = { Cerrada: '#E30713', Suspendida: '#F8931F', 'Sin novedad': '#2E9E4F' };
+export const COL_ESTADO = { Cerrada: '#1F2937', Suspendida: '#FFC60A', 'Sin novedad': '#2E9E4F' };
 export const URL_INAMHI = 'https://servicios.inamhi.gob.ec/alertas/';
 export const botonInamhi = () =>
   `<a class="btn-ext" href="${URL_INAMHI}" target="_blank" rel="noopener noreferrer">Ver alertas vigentes del INAMHI ↗</a>`;
