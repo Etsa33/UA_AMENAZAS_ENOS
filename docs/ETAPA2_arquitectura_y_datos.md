@@ -1,5 +1,7 @@
 # Etapa 2 – Arquitectura y optimización de capas (09/12/2026)
 
+> **Documento histórico** de la versión anterior (diciembre 2026). Los criterios y datos vigentes están en [METODOLOGIA.md](METODOLOGIA.md).
+
 > **Actualización 10/12/2026 – cambio de capas de susceptibilidad (vigente).**
 > La Multiamenaza IEE – MAGAP 2015 no cubre las inundaciones de la Sierra ni de la Amazonía; como la alerta es nacional, se reemplazó por las capas separadas:
 > - Inundaciones: `zonas_susceptibles_a_inundaciones.shp` – MAG (CGINA) con la SGR, *Mapa de susceptibilidad a inundaciones del Ecuador continental* (diciembre 2023; primera edición 2024). Categorías Media y Alta (campo `sui`).

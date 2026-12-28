@@ -5,6 +5,7 @@ import { iniciarMapa, iniciarDpa } from './mapa.js';
 import { iniciarInterfaz } from './interfaz.js';
 import { cargarUA } from './ua.js';
 import { iniciarSeleccion } from './seleccion.js';
+import { iniciarSubmodulos } from './submodulos.js';
 import prevencion from './modulos/prevencion.js';
 import preparacion from './modulos/preparacion.js';
 import respuesta from './modulos/respuesta.js';
@@ -15,6 +16,7 @@ import respuesta from './modulos/respuesta.js';
     iniciarMapa();
     iniciarSeleccion();
     await Promise.all([iniciarDpa(), cargarUA()]);
+    iniciarSubmodulos();
     await iniciarInterfaz({ prev: prevencion, prep: preparacion, resp: respuesta });
   } catch (e) {
     console.error(e);

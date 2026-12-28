@@ -5,12 +5,19 @@ export let map;
 const BASES = {
   osm: () => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
-  claro: () => L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap · © <a href="https://carto.com/attributions">CARTO</a>' }),
+  oscuro: () => L.layerGroup(['Base', 'Reference'].map((c) =>
+    L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_${c}/MapServer/tile/{z}/{y}/{x}`, {
+      maxZoom: 19, maxNativeZoom: 16, attribution: 'Mapa base © Esri, HERE, Garmin, © colaboradores de OpenStreetMap' }))),
   sat: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }),
 };
 let base;
+const estiloDpa = {
+  prov: { color: '#454193', weight: 1.6, opacity: 0.9, fill: false },
+  can: { color: '#454193', weight: 0.9, opacity: 0.7, fill: false, dashArray: '4 3' },
+  par: { color: '#6d68b8', weight: 0.6, opacity: 0.6, fill: false, dashArray: '2 3' },
+};
+const capaDpa = {};
 
 export function iniciarMapa() {
   map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 5 }).setView([-1.6, -78.6], 7);
@@ -26,7 +33,7 @@ export function iniciarMapa() {
   };
   norte.addTo(map);
   // panes: orden de dibujo
-  [['coropleta', 370], ['etiquetas', 640], ['crecida', 600], ['amenaza', 380], ['respuesta', 390], ['advertencia', 395], ['dpa', 420], ['seleccion', 430], ['puntos', 610]]
+  [['coropleta', 370], ['etiquetas', 640], ['crecida', 600], ['amenaza', 380], ['respuesta', 390], ['advertencia', 395], ['dpa', 420], ['seleccion', 430], ['puntos', 610], ['activos', 615]]
     .forEach(([n, z]) => { map.createPane(n); map.getPane(n).style.zIndex = z; });
   map.getPane('dpa').style.pointerEvents = 'none';
   map.getPane('etiquetas').style.pointerEvents = 'none';
@@ -39,15 +46,14 @@ export function iniciarMapa() {
 export function cambiarBase(k) {
   if (base) map.removeLayer(base);
   base = BASES[k]().addTo(map);
+  // sobre el satélite y el mapa oscuro los límites van en morado claro
+  const osc = k !== 'osm';
+  map.getContainer().classList.toggle('base-oscura', k === 'oscuro');
+  estiloDpa.prov.color = osc ? '#D9D3FF' : '#454193'; estiloDpa.can.color = osc ? '#D9D3FF' : '#454193'; estiloDpa.par.color = osc ? '#ECE9FF' : '#6d68b8';
+  Object.entries(capaDpa).forEach(([n, l]) => l.setStyle(estiloDpa[n]));
 }
 
 // ---------------- límites DPA ----------------
-const estiloDpa = {
-  prov: { color: '#454193', weight: 1.6, opacity: 0.9, fill: false },
-  can: { color: '#454193', weight: 0.9, opacity: 0.7, fill: false, dashArray: '4 3' },
-  par: { color: '#6d68b8', weight: 0.6, opacity: 0.6, fill: false, dashArray: '2 3' },
-};
-const capaDpa = {};
 let resaltado;
 
 export async function iniciarDpa() {

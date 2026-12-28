@@ -1,0 +1,16 @@
+# Sistema y editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.tmp
+~$*
+# Nunca publicar insumos ni respaldos
+00_fuentes/
+*.gpkg
+*.shp
+*.dbf
+*.shx
+*.prj
+*.xlsx
+.env

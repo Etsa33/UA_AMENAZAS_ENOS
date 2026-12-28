@@ -3,12 +3,12 @@
 // No se publican nombre ni teléfono del responsable; no se muestran estados operativos.
 import { cargar, cargando, esc, fmt, estado } from './nucleo.js';
 import { map, leyenda } from './mapa.js';
+import { renderer as rend } from './puntos.js';
 import { enSeleccion } from './seleccion.js';
 
 const VER = {}; // estado por módulo (sufijo)
 const verDe = (s) => (VER[s] ||= { activo: false, modo: 'mtdh' });
 let DATOS = null, grupo = null;
-const rend = L.canvas({ padding: 0.3 });
 const iconoMtdh = L.divIcon({ className: '', html: '<span class="aloj-ic aloj-mtdh"></span>', iconSize: [14, 14], iconAnchor: [7, 7] });
 
 const fila = (k, v) => (v == null || v === '' ? '' : `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`);
@@ -22,8 +22,8 @@ const ficha = (p) => `<div class="pop"><h3>${esc(p.nom)}</h3>
 const enTerr = (p, lat, lon) => (!estado.prov || p.dpa_prov === estado.prov) && (!estado.can || p.dpa_can === estado.can)
   && (!estado.par || p.cod_cc === estado.par) && enSeleccion(lat, lon);
 
-export const casillaAlojamientos = (s = '') => `
-  <label class="chk"><input type="checkbox" id="alojOn${s}"><span class="aloj-ic aloj-mtdh"></span>Alojamientos temporales <b class="n" id="nAloj${s}"></b></label>
+export const casillaAlojamientos = (s = '', nombre = 'Alojamientos temporales') => `
+  <label class="chk"><input type="checkbox" id="alojOn${s}"><span class="aloj-ic aloj-mtdh"></span>${nombre} <b class="n" id="nAloj${s}"></b></label>
   <div class="seg-mini" id="alojModo${s}"><button type="button" data-m="mtdh" class="active">Solo MTDH</button><button type="button" data-m="todos">Todos</button></div>`;
 
 export function conectarAlojamientos(alCambiar, s = '') {

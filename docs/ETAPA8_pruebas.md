@@ -1,5 +1,7 @@
 # Etapa 8: pruebas locales, correcciones y rendimiento
 
+> **Documento histórico** de la versión anterior (diciembre 2026). Los criterios y datos vigentes están en [METODOLOGIA.md](METODOLOGIA.md).
+
 Fecha: 11/12/2026 · Navegador: Chromium (panel del navegador de Claude) · Servidor local: `python -m http.server`
 
 ## 1. Cómo probar el geoportal en la computadora

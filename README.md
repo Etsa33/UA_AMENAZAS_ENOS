@@ -1,4 +1,4 @@
-# Geoportal de Gestión de Riesgos · Unidades de Atención del MTDH
+# Geoportal MTDH · Prevención, preparación y respuesta ante el Fenómeno de El Niño
 
 Ministerio de Trabajo y Desarrollo Humano (MTDH) · Subsecretaría de Gestión de Datos y Estudios · Dirección de Gestión de Información y Datos (DGID).
 
@@ -8,22 +8,23 @@ Geoportal estático (HTML, CSS y JavaScript, sin servidor de aplicaciones) para 
 
 | Módulo | Contenido |
 |---|---|
-| **Prevención** | UA expuestas (radio de 100 m) a susceptibilidad a inundaciones (MAG–CGINA/SGR, 2024) y a movimientos en masa (SNGR, 2011); coropletas por provincia, cantón y parroquia; alojamientos temporales; selección por polígono. |
-| **Preparación** | Advertencia meteorológica INAMHI n.º 92 (niveles y zona de crecida); UA dentro de la advertencia por servicio y modalidad; estado de atención de las UA (CDI y CNH) al 08/12/2026. |
-| **Respuesta** | Eventos SNGR desde el 29/08/2026 (inundaciones y movimientos en masa) y vista de la última semana; cuerpos de agua en crecida citados; viviendas en zonas susceptibles; acciones del MTDH por provincia (brigadas, kits, bono); inundación observada Copernicus GFM (05/12/2026); El Niño 1972, 1982 y 1997 (CAF). |
+| **Prevención** | UA de noviembre 2026: exposición a inundaciones y movimientos en masa (radio de 200 m), lluvia pronosticada y prioridad de alerta; coropletas por provincia, cantón y parroquia; alojamientos calificados. |
+| **Preparación** | Advertencia meteorológica INAMHI n.º 95 (digitalizada del PDF, provisional); UA por nivel; estado de atención de las UA (CDI y CNH) al 08/12/2026. |
+| **Respuesta** | **Afectación territorial** (UA, alojamientos activos, inundación GFM, eventos SNGR con 10 o más familias damnificadas, cifras del SITREP) y cinco módulos: Capacidad institucional, Asistencia humanitaria entregada, Disponibilidad de bienes, Movilización y distribución, Brechas y alertas estratégicas. |
 
-Todos los módulos tienen filtros territoriales dependientes (provincia → cantón → parroquia), leyenda, notas técnicas y fuentes al pie, y descargas en Excel y GeoJSON que respetan los filtros activos.
+Todos los módulos tienen filtros territoriales dependientes (provincia → cantón → parroquia), leyenda, notas técnicas y fuentes al pie, y descargas en Excel (con coordenadas) que respetan los filtros activos.
 
 ## Estructura
 
 ```
-GEOPORTAL_MTDH/
+GEOPORTAL_MTDH_UNIFICADO/
 ├── index.html              página única
 ├── config/capas.json       rutas de datos, colores y opacidades (se edita sin tocar el código)
 ├── assets/
 │   ├── css/estilos.css
 │   ├── img/                logotipos
 │   └── js/                 módulos ES (main, mapa, capas, filtros, descargas…) y modulos/ (prevención, preparación, respuesta)
+├── respuesta/              cinco módulos de respuesta (se abren dentro de la misma página)
 ├── data/                   capas optimizadas (GeoJSON, JSON compacto y PNG)
 └── docs/                   inventario de capas, metodología, guía de uso y publicación, informes de etapas
 ```
@@ -31,11 +32,11 @@ GEOPORTAL_MTDH/
 ## Uso rápido (local)
 
 ```powershell
-cd "C:\ruta\a\la\carpeta\que\contiene\GEOPORTAL_MTDH"
+cd "C:\ruta\a\la\carpeta\que\contiene\GEOPORTAL_MTDH_UNIFICADO"
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Abrir http://127.0.0.1:8765/GEOPORTAL_MTDH/ en el navegador. No se puede abrir `index.html` con doble clic.
+Abrir http://127.0.0.1:8765/GEOPORTAL_MTDH_UNIFICADO/ en el navegador. No se puede abrir `index.html` con doble clic.
 
 ## Documentación
 
@@ -51,8 +52,8 @@ Leaflet 1.9.4, Leaflet.draw 1.0.4, Leaflet.markercluster 1.5.3, ExcelJS 4.4.0 y 
 
 ## Protección de datos
 
-No se publican datos personales: se excluyen los nombres y teléfonos de responsables de alojamientos, el RUC de los cooperantes de las UA y las descripciones de los eventos SNGR (texto libre). El repositorio no contiene contraseñas, tokens ni credenciales.
+No se publican datos personales: se excluyen los nombres y teléfonos de responsables de alojamientos, el RUC de los cooperantes, los correos y teléfonos de las UA, y las descripciones de los eventos SNGR (texto libre). El repositorio no contiene contraseñas, tokens ni credenciales.
 
 ## Fuentes
 
-MTDH (SIIMTDH, corte octubre 2026; matriz de UA suspendidas y cerradas; datos de riesgos al 08/12/2026) · SNGR (eventos peligrosos, alojamientos temporales, susceptibilidad a movimientos en masa 2011) · MAG–CGINA/SGR (susceptibilidad a inundaciones, 2024) · INAMHI (advertencia n.º 92) · Copernicus EMS – GFM · CAF · INEC (cartografía censal 2021) · MDG (Organización Territorial del Estado, 17/07/2026).
+MTDH (SIIMTDH, corte noviembre 2026; matriz UA_NOV26_AMENAZAS; matriz de UA suspendidas y cerradas; datos de riesgos al 08/12/2026) · SNGR (SITREP 170; matriz de eventos peligrosos; alojamientos temporales; susceptibilidad a movimientos en masa 2011) · MAGAP e IEE 2015 y MAG–CGINA/SGR 2024 (inundaciones) · INAMHI (advertencia n.º 95; pronóstico de lluvia) · Copernicus EMS – GFM · CAF · INEC (cartografía censal 2021) · MDG (Organización Territorial del Estado, 17/07/2026).

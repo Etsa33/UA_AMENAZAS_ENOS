@@ -1,4 +1,4 @@
-// Unidades de Atención (corte octubre 2026): decodifica el JSON compacto y filtra por territorio.
+// Unidades de Atención (corte en data/ua.json): decodifica el JSON compacto y filtra por territorio.
 import { estado, cargar } from './nucleo.js';
 import { enSeleccion } from './seleccion.js';
 
@@ -7,7 +7,7 @@ export let UA_META = {};
 
 export async function cargarUA() {
   const d = await cargar('ua');
-  UA_META = { corte: d.corte, fuente: d.fuente };
+  UA_META = { corte: d.corte, fuente: d.fuente, adv: d.adv_no };
   UA = d.rows.map((r) => Object.fromEntries(d.fields.map((f, i) => [f, r[i]])));
   UA.forEach((u) => { u.expuesta = u.multiamena === 'Sí'; });
   return UA;

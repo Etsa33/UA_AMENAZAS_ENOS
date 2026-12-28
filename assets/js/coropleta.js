@@ -6,9 +6,10 @@ import { map, leyenda } from './mapa.js';
 import { dpa, irATerritorio } from './interfaz.js';
 
 export const INDICADORES = {
-  inund: { nombre: 'Inundaciones', expuesta: (u) => u.susc_inund !== '-' },
-  movma: { nombre: 'Movimientos en masa', expuesta: (u) => u.susc_movma !== '-' },
-  multi: { nombre: 'Multiamenaza (inundaciones o mov. en masa)', expuesta: (u) => u.multiamena === 'Sí' },
+  inund: { nombre: 'Inundaciones', txt: 'UA expuestas a inundaciones', expuesta: (u) => ['Alta', 'Media'].includes(u.susc_inund) },
+  movma: { nombre: 'Movimientos en masa', txt: 'UA expuestas a movimientos en masa', expuesta: (u) => ['Muy Alta', 'Alta', 'Media'].includes(u.susc_movma) },
+  multi: { nombre: 'Multiamenaza (inundaciones o mov. en masa)', txt: 'UA expuestas (multiamenaza)', expuesta: (u) => u.multiamena === 'Sí' },
+  prio: { nombre: 'Prioridad muy alta y alta (con lluvia)', txt: 'UA con prioridad muy alta o alta', expuesta: (u) => u.prioridad === 'Muy alta' || u.prioridad === 'Alta' },
 };
 const NIVEL = {
   prov: { fuente: 'provincias', campoGeo: 'DPA_PROVIN', campoUA: 'dpa_prov', lista: 'prov', etiqueta: 'provincia' },
@@ -60,7 +61,7 @@ export async function pintarCoropleta(lista) {
     },
     onEachFeature: (f, l) => {
       const c = f.properties[N.campoGeo], r = unidades.find((x) => x[0] === c);
-      l.bindTooltip(`<b>${esc(r ? r[1] : c)}</b><br>UA expuestas a ${esc(ind.nombre.toLowerCase())}: <b>${fmt(cuenta[c] || 0)}</b>`, { sticky: true, className: 'tt' });
+      l.bindTooltip(`<b>${esc(r ? r[1] : c)}</b><br>${esc(ind.txt)}: <b>${fmt(cuenta[c] || 0)}</b>`, { sticky: true, className: 'tt' });
       l.on('click', () => irATerritorio(niv.k, c));
       l.on('mouseover', () => l.setStyle({ weight: 2.5 }));
       l.on('mouseout', () => capa && capa.resetStyle(l));
@@ -74,10 +75,10 @@ export async function pintarCoropleta(lista) {
   })).addTo(map);
 
   // leyenda
-  let lo = 1, filas = '<div class="row"><span class="sw" style="background:#fff"></span>Sin UA expuestas</div>';
+  let lo = 1, filas = '<div class="row"><span class="sw" style="background:#fff"></span>Ninguna</div>';
   br.forEach((b, i) => {
     filas += `<div class="row"><span class="sw" style="background:${rampa[i]};opacity:${Math.max(op, 0.55)}"></span>${lo === b ? fmt(b) : `${fmt(lo)} – ${fmt(b)}`}</div>`;
     lo = b + 1;
   });
-  leyenda('coropleta', `<h4>UA expuestas a ${esc(ind.nombre.toLowerCase())}<br><span style="font-weight:500;color:#5a6072">N.º por ${N.etiqueta}</span></h4>${filas}`, 10);
+  leyenda('coropleta', `<h4>${esc(ind.txt)}<br><span style="font-weight:500;color:#5a6072">N.º por ${N.etiqueta}</span></h4>${filas}`, 10);
 }

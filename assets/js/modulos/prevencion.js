@@ -7,14 +7,15 @@ import { UA, UA_META, enTerritorio, suma } from '../ua.js';
 import { INDICADORES, opciones, pintarCoropleta, nivelActual } from '../coropleta.js';
 import { verPuntos, pintarPuntos } from '../puntos.js';
 import { irATerritorio, dpa } from '../interfaz.js';
-import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, kpi, barra, pendiente } from './comun.js';
+import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, kpi, barra, franja } from './comun.js';
 import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, modoAlojamientos } from '../alojamientos.js';
-import { tarjetaDescargas, conectarDescargas, descargarExcel, descargarGeoJSON, COLS_UA, COLS_ALOJ, COLS_EV } from '../descargas.js';
+import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ } from '../descargas.js';
 
 import { haySeleccion } from '../seleccion.js';
 
-const filtro = { serv: '', mod: '' };
-const porServicio = (u) => (!filtro.serv || u.servicio === filtro.serv) && (!filtro.mod || u.mod === filtro.mod);
+const filtro = { serv: '', mod: '', prio: '' };
+const PRIO = [['Muy alta', '#99150f'], ['Alta', '#e0503c'], ['Vigilancia', '#f2a93b'], ['Acceso', '#6f88ad']];
+const porServicio = (u) => (!filtro.serv || u.servicio === filtro.serv) && (!filtro.mod || u.mod === filtro.mod) && (!filtro.prio || u.prioridad === filtro.prio);
 const rampa = (k) => CONFIG.capas.coropletas.rampas[k].map((c) => `<i style="background:${c}"></i>`).join('');
 const colS = (k) => CONFIG.capas[k].colores;
 const muestraSusc = (k) => `background:linear-gradient(90deg,${Object.values(colS(k)).join(',')});opacity:.75`;
@@ -23,14 +24,18 @@ export default {
   id: 'prev',
   titulo: 'Prevención',
   fuentes: [
-    ['Unidades de Atención', 'Reporte territorial de Unidades de Atención del SIIMTDH, con corte a octubre 2026 (UA con georreferenciación validada a nivel parroquial).'],
-    ['Susceptibilidad a inundaciones', 'Ministerio de Agricultura y Ganadería (MAG – CGINA) con la Secretaría Nacional de Gestión de Riesgos: Mapa de susceptibilidad a inundaciones del Ecuador continental (diciembre 2023; primera edición 2024).'],
+    ['Unidades de Atención', 'Reporte territorial de Unidades de Atención del SIIMTDH, con corte a noviembre 2026 (UA con georreferenciación validada a nivel parroquial).'],
+    ['Capa de susceptibilidad a inundaciones del mapa', 'Ministerio de Agricultura y Ganadería (MAG – CGINA) con la Secretaría Nacional de Gestión de Riesgos: Mapa de susceptibilidad a inundaciones del Ecuador continental (diciembre 2023; primera edición 2024).'],
     ['Susceptibilidad a movimientos en masa', 'Secretaría Nacional de Gestión de Riesgos (SNGR, 2011).'],
-    ['Resultados de exposición', 'DGID – SGDE – MTDH, matriz UA_OCT2026_AMENAZAS (cruce espacial de las UA con las capas de susceptibilidad).'],
+    ['Resultados de exposición', 'DGID – SGDE – MTDH, matriz UA_NOV26_AMENAZAS: cruce de las UA con la susceptibilidad a inundaciones (MAGAP e IEE, 2015, escala 1:50.000) y a movimientos en masa (SNGR, 2011).'],
+    ['Lluvia pronosticada', 'INAMHI, 2026: precipitación acumulada pronosticada para enero y febrero de 2027.'],
     FUENTE_DPA, FUENTE_BASE,
   ],
   notas: [
-    'Una Unidad de Atención (UA) se considera expuesta cuando se ubica a menos de 100 m de zonas de susceptibilidad media o alta a inundaciones, o media, alta o muy alta a movimientos en masa; se registra la categoría más alta dentro de ese radio.',
+    'Una Unidad de Atención (UA) se considera expuesta cuando tiene, en un radio de 200 m, zonas de susceptibilidad media o alta a inundaciones, o media, alta o muy alta a movimientos en masa; se registra la categoría más alta dentro de ese radio.',
+    'La categoría de inundaciones de cada UA proviene de la cobertura MAGAP e IEE 2015, mientras que la capa que se dibuja en el mapa es la edición 2024 del MAG: un punto y la zona que lo rodea pueden no coincidir.',
+    '«Zona urbana sin evaluar»: poblado que la cobertura de inundaciones no categoriza; no equivale a ausencia de amenaza.',
+    'Prioridad de alerta: muy alta, UA expuesta y 650 mm o más en enero o febrero; alta, expuesta y de 400 a menos de 650 mm; vigilancia, expuesta y menos de 400 mm en ambos meses; acceso, no expuesta y 400 mm o más (revisar vías de acceso). El pronóstico no cubre Galápagos.',
     'Multiamenaza: UA expuesta a inundaciones o a movimientos en masa; cada UA se cuenta una sola vez.',
     'Las UA clasificadas como "no expuestas" se encuentran fuera de estas categorías; ello no implica ausencia de amenaza o riesgo.',
     'Las UA del análisis corresponden a las que cuentan con georreferenciación validada a nivel parroquial en el reporte mensual del SIIMTDH.',
@@ -41,13 +46,14 @@ export default {
   ],
   tarjetas: () => `
     <section class="card">
-      <h2><span class="dot"></span>Servicio y modalidad</h2>
+      <h2><span class="dot"></span>Servicio, modalidad y prioridad</h2>
       <label>Servicio<select id="fServ"><option value="">Todos</option></select></label>
       <label>Modalidad<select id="fMod"><option value="">Todas</option></select></label>
+      <label>Prioridad de alerta<select id="fPrio"><option value="">Todas</option>${PRIO.map((p) => `<option>${p[0]}</option>`).join('')}</select></label>
     </section>
     <section class="card">
       <h2><span class="dot"></span>Capas de susceptibilidad</h2>
-      <p class="sub">Totales de exposición (N.º de UA expuestas)</p>
+      <p class="sub">UA por territorio</p>
       <label class="chk switch"><input type="checkbox" id="coroOn" checked> Mostrar capa en el mapa</label>
       <div class="layer-list" id="coroList">
         ${Object.entries(INDICADORES).map(([k, d]) => `<button class="layer-opt${k === opciones.ind ? ' active' : ''}" data-ind="${k}"><span class="ramp">${rampa(k)}</span>${esc(d.nombre)}</button>`).join('')}
@@ -73,9 +79,7 @@ export default {
     </section>
     ${tarjetaDescargas([
       { id: 'dPrevUA', txt: 'Unidades de Atención', tipo: 'xlsx' },
-      { id: 'dPrevUAgj', txt: 'Unidades de Atención', tipo: 'geojson' },
       { id: 'dPrevAloj', txt: 'Alojamientos temporales', tipo: 'xlsx' },
-      { id: 'dPrevAlojgj', txt: 'Alojamientos temporales', tipo: 'geojson' },
     ])}`,
 
   iniciar(cont) {
@@ -90,6 +94,7 @@ export default {
     llenarMod();
     $('fServ').onchange = () => { filtro.serv = $('fServ').value; filtro.mod = ''; llenarMod(); this.actualizar(); };
     $('fMod').onchange = () => { filtro.mod = $('fMod').value; this.actualizar(); };
+    $('fPrio').onchange = () => { filtro.prio = $('fPrio').value; this.actualizar(); };
     $('coroOn').onchange = () => { opciones.activa = $('coroOn').checked; this.actualizar(); };
     cont.querySelectorAll('.layer-opt').forEach((b) => (b.onclick = () => {
       opciones.ind = b.dataset.ind;
@@ -100,17 +105,15 @@ export default {
     $('ptExp').onchange = () => { verPuntos.exp = $('ptExp').checked; this.actualizar(); };
     $('ptNoExp').onchange = () => { verPuntos.noexp = $('ptNoExp').checked; this.actualizar(); };
     conectarAlojamientos(() => this.actualizar());
-    const crit = () => [['Servicio', filtro.serv || 'Todos'], ['Modalidad', filtro.mod || 'Todas']];
+    const crit = () => [['Servicio', filtro.serv || 'Todos'], ['Modalidad', filtro.mod || 'Todas'], ['Prioridad de alerta', filtro.prio || 'Todas']];
     const fu = () => this.fuentes, no = () => this.notas;
     conectarDescargas({
       dPrevUA: () => descargarExcel({ base: 'UA_prevencion', titulo: 'Unidades de Atención y susceptibilidad a inundaciones y movimientos en masa', criterios: [...crit(), ['Corte de UA', UA_META.corte]], fuentes: fu(), notas: no(), hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: this.l }] }),
-      dPrevUAgj: () => descargarGeoJSON({ base: 'UA_prevencion', filas: this.l, columnas: COLS_UA }),
       dPrevAloj: async () => descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales', criterios: [['Alojamientos', modoAlojamientos()]], fuentes: fu(), hojas: [{ nombre: 'Alojamientos', columnas: COLS_ALOJ, filas: await alojamientosFiltrados() }] }),
-      dPrevAlojgj: async () => descargarGeoJSON({ base: 'alojamientos_temporales', filas: await alojamientosFiltrados(), columnas: COLS_ALOJ }),
     });
     on('filtros', () => estado.modulo === 'prev' && this.actualizar());
     on('limpiar', () => {
-      filtro.serv = ''; filtro.mod = ''; $('fServ').value = ''; llenarMod();
+      filtro.serv = ''; filtro.mod = ''; filtro.prio = ''; $('fServ').value = ''; $('fPrio').value = ''; llenarMod();
       if (estado.modulo === 'prev') this.actualizar();
     });
   },
@@ -144,32 +147,42 @@ export default {
     const top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 8), mx = top[0]?.[1] || 1;
     const etq = { prov: 'Provincias', can: 'Cantones', par: 'Parroquias' }[niv.k];
     const colTop = CONFIG.capas.coropletas.rampas[opciones.ind][3];
+    franja([[fmt(l.length), 'Unidades de Atención', 'casa'], [fmt(ex.length), 'UA expuestas', 'alerta'], [fmt(suma(ex, 'total')), 'Usuarios en UA expuestas', 'gente'],
+      [fmt(l.filter(INDICADORES.inund.expuesta).length), 'Expuestas a inundaciones', 'agua'], [fmt(l.filter(INDICADORES.movma.expuesta).length), 'Expuestas a mov. en masa', 'monte'],
+      [fmt(cnt('prioridad', 'Muy alta')), 'UA con prioridad muy alta', 'lluvia']]);
     $('infoModulo').innerHTML = `
-      <div class="kpis">
-        ${kpi(fmt(l.length), 'Unidades de Atención')}
-        ${kpi(fmt(ex.length), 'UA expuestas (multiamenaza)', 'k2')}
-        ${kpi(fmt(suma(ex, 'total')), 'Usuarios en UA expuestas', 'k3')}
-      </div>
-      <p class="corte">Corte: ${esc(UA_META.corte)} · exposición en un radio de 100 m${filtro.serv ? ` · ${esc(filtro.serv)}` : ''}${filtro.mod ? ` · ${esc(filtro.mod)}` : ''}${haySeleccion() ? ' · <b style="color:#b8860b">dentro del polígono dibujado</b>' : ''}</p>
+      <p class="corte" style="margin:0">Corte: ${esc(UA_META.corte)} · exposición en un radio de 200 m${filtro.serv ? ` · ${esc(filtro.serv)}` : ''}${filtro.mod ? ` · ${esc(filtro.mod)}` : ''}${filtro.prio ? ` · prioridad ${esc(filtro.prio.toLowerCase())}` : ''}${haySeleccion() ? ' · <b style="color:#b8860b">dentro del polígono dibujado</b>' : ''}</p>
       ${this.aloj && this.aloj.total !== undefined ? `<section class="card">
         <h2><span class="dot"></span>Alojamientos temporales</h2>
         <div class="kpis">${kpi(fmt(this.aloj.total), 'Alojamientos visibles')}${kpi(fmt(this.aloj.mtdh), 'Vinculados al MTDH', 'k2')}${kpi(fmt(this.aloj.capPers), 'Capacidad (personas)', 'k3')}</div>
       </section>` : ''}
       <section class="card">
+        <h2><span class="dot"></span>Prioridad de alerta</h2>
+        ${PRIO.map(([k, c]) => barra(k, cnt('prioridad', k), l.length, c)).join('')}
+        <p class="note">Cruza la exposición con la lluvia pronosticada para enero y febrero de 2027 (INAMHI). «Acceso»: UA no expuesta con 400 mm o más; revisar sus vías.</p>
+      </section>
+      <section class="card">
         <h2><span class="dot"></span>UA por susceptibilidad</h2>
         <p class="sub">Inundaciones</p>
         ${barra('Alta', cnt('susc_inund', 'Alta'), l.length, ci.Alta)}
         ${barra('Media', cnt('susc_inund', 'Media'), l.length, ci.Media)}
+        ${barra('Baja', cnt('susc_inund', 'Baja'), l.length, ci.Baja)}
+        ${barra('Sin suscept.', cnt('susc_inund', 'Sin susceptibilidad'), l.length, '#cfd8e3')}
+        ${barra('Urbana s/ evaluar', cnt('susc_inund', 'Zona urbana sin evaluar'), l.length, '#8a8fa3')}
+        ${barra('Sin información', cnt('susc_inund', 'Sin información'), l.length, '#b9bdca')}
         <p class="sub" style="margin-top:10px">Movimientos en masa</p>
         ${barra('Muy alta', cnt('susc_movma', 'Muy Alta'), l.length, cm['Muy Alta'])}
         ${barra('Alta', cnt('susc_movma', 'Alta'), l.length, cm.Alta)}
         ${barra('Media', cnt('susc_movma', 'Media'), l.length, cm.Media)}
+        ${barra('Baja', cnt('susc_movma', 'Baja'), l.length, cm.Baja)}
+        ${barra('Sin suscept.', cnt('susc_movma', 'Sin susceptibilidad'), l.length, '#cfd8e3')}
+        ${barra('Sin información', cnt('susc_movma', 'Sin información'), l.length, '#b9bdca')}
         <p class="sub" style="margin-top:10px">Multiamenaza (inundaciones o mov. en masa)</p>
         ${barra('Expuestas', ex.length, l.length, CONFIG.capas.coropletas.rampas.multi[3])}
       </section>
       <section class="card">
-        <h2><span class="dot"></span>${etq} con más UA expuestas</h2>
-        <p class="note" style="margin-bottom:6px">${esc(ind.nombre)}</p>
+        <h2><span class="dot"></span>${etq} con más UA</h2>
+        <p class="note" style="margin-bottom:6px">${esc(ind.txt)}</p>
         ${top.length ? top.map(([c, v]) => `<div class="top-row" data-c="${c}"><span class="top-n">${esc(nombres[c] || c)}</span><span class="top-v">${fmt(v)}</span><span class="tr"><span class="fl" style="width:${(100 * v) / mx}%;background:${colTop}"></span></span></div>`).join('')
           : '<div class="empty">Sin UA expuestas con los filtros actuales</div>'}
       </section>`;

@@ -2,10 +2,16 @@
 // e interruptores en el panel (capa completa y cada categoría). Se descargan solo al activarlas.
 import { CONFIG, cargar, cargando, emitir, esc } from './nucleo.js';
 import { map, leyenda, filaLeyenda } from './mapa.js';
+import { renderer } from './puntos.js';
 
 export const fechaHora = (s) => {
   const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : s;
+};
+// estado de la advertencia según la hora de Ecuador (UTC-5)
+export const vigencia = (p) => {
+  const t = (s) => new Date(`${s}-05:00`).getTime(), h = Date.now();
+  return h < t(p.start) ? 'Aún no inicia' : h > t(p.end) ? 'VENCIDA' : 'Vigente';
 };
 const tabla = (filas) => `<table>${filas.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
 const col = (clave) => CONFIG.capas[clave].colores;
@@ -13,12 +19,13 @@ const opa = (clave) => CONFIG.capas[clave].opacidad;
 
 // ---- definiciones: `campo` y `cats` permiten encender/apagar cada categoría ----
 // las fuentes no se muestran en la leyenda: van en «Fuentes y notas técnicas»
-const ORDEN_SUSC = ['Muy Alta', 'Alta', 'Media'];
+const ORDEN_SUSC = ['Muy Alta', 'Alta', 'Media', 'Baja', 'Sin'];
+const NOM_SUSC = { 'Muy Alta': 'Muy alta', Sin: 'Sin susceptibilidad' };
 const defSusc = (clave, nombre) => ({
   nombre: `Susceptibilidad a ${nombre.toLowerCase()}`,
   pane: 'amenaza',
   campo: 'susc',
-  cats: () => ORDEN_SUSC.filter((k) => col(clave)[k]).map((k) => [k, k, col(clave)[k]]),
+  cats: () => ORDEN_SUSC.filter((k) => col(clave)[k]).map((k) => [k, NOM_SUSC[k] || k, col(clave)[k], k === 'Baja' || k === 'Sin']), // 4.º: desmarcada al inicio
   muestraCat: (c) => `background:${c[2]};opacity:${opa(clave)}`,
   estilo: (f) => ({ stroke: false, fillColor: col(clave)[f.properties.susc], fillOpacity: opa(clave) }),
   tooltip: (p) => `Susceptibilidad <b>${esc(p.susc.toLowerCase())}</b> a ${esc(nombre.toLowerCase())}`,
@@ -48,6 +55,7 @@ export const DEF = {
     pane: 'advertencia',
     campo: 'level',
     cats: () => [['Crecida', 'Zona de crecida (posible inundación)', col('advertencia').Crecida.contorno],
+      ...(col('advertencia')['Crítico'] ? [['Crítico', 'Nivel crítico', col('advertencia')['Crítico']]] : []),
       ['Muy Alto', 'Nivel muy alto', col('advertencia')['Muy Alto']], ['Alto', 'Nivel alto', col('advertencia').Alto],
       ['Medio', 'Nivel medio', col('advertencia').Medio]],
     muestraCat: (c) => (c[0] === 'Crecida' ? rayado(c[2]) : `background:${c[2]};opacity:${opa('advertencia')}`),
@@ -70,7 +78,7 @@ export const DEF = {
       const p = gj.features[0].properties;
       return `<h4>Advertencia INAMHI n.º ${esc(p.no)}</h4>` +
         cats.map((c) => (c[0] === 'Crecida' ? filaLeyenda('#fff', c[1], rayado(c[2])) : filaLeyenda(c[2], c[1], `opacity:${opa('advertencia')}`))).join('') +
-        `<div class="row" style="font-size:10.5px;color:#5a6072">Vigencia: ${esc(fechaHora(p.start))} – ${esc(fechaHora(p.end))}</div>`;
+        `<div class="row" style="font-size:10.5px;color:#5a6072">${esc(vigencia(p))}: ${esc(fechaHora(p.start))} – ${esc(fechaHora(p.end))}${p.origen ? '<br>Digitalizada del PDF; provisional' : ''}</div>`;
     },
   },
   enos_caf: {
@@ -87,16 +95,27 @@ export const DEF = {
     leyenda: (gj, cats) => '<h4>Áreas afectadas por El Niño (CAF)</h4>' +
       cats.map((c) => filaLeyenda(c[2], c[1], `opacity:.75;border:1.5px solid ${ENOS[c[0]].borde}`)).join(''),
   },
-  gfm_manabi: defGfm('gfm_manabi', 'Manabí'),
-  gfm_guayas: defGfm('gfm_guayas', 'Guayas'),
+  gfm: defGfm(),
 };
-function defGfm(clave, prov) {
+// inundación detectada por el GFM: una categoría por provincia, todas en rojo
+const GFM_ROJO = '#E0101A';
+const GFM_PROV = ['Guayas', 'Los Ríos', 'Manabí', 'Santa Elena', 'Esmeraldas', 'El Oro', 'Santo Domingo', 'Galápagos'];
+const num = (v, d = 0) => Number(v).toLocaleString('es-EC', { maximumFractionDigits: d });
+function defGfm() {
   return {
-    nombre: `Inundación observada – ${prov} (05/12/2026)`,
+    nombre: 'Inundación detectada por satélite (27/12/2026)',
     pane: 'respuesta',
-    estilo: () => ({ stroke: false, fillColor: '#0b63ce', fillOpacity: 0.85 }),
-    tooltip: () => `Inundación observada por satélite (${prov}, 05/12/2026)`,
-    leyenda: () => `<h4>Inundación observada (GFM)</h4>${filaLeyenda('#0b63ce', `${prov}, 05/12/2026`, 'opacity:.85')}`,
+    campo: 'prov',
+    cats: () => GFM_PROV.map((p) => [p, p, GFM_ROJO]),
+    muestraCat: (c) => `background:${c[2]};opacity:.85`,
+    // mismo lienzo que las UA (debajo de ellas): así responden al cursor tanto las manchas como las UA
+    alCrear: (f, l) => { l.options.pane = 'puntos'; l.options.renderer = renderer; },
+    alFondo: true,
+    // el borde fino mantiene visibles las manchas pequeñas al alejar el mapa
+    estilo: () => ({ color: GFM_ROJO, weight: 1.8, opacity: 0.9, fillColor: GFM_ROJO, fillOpacity: 0.75 }),
+    tooltip: (p) => `<b>${esc(p.prov)}</b>: inundación detectada el ${esc(p.fecha.split('-').reverse().join('/'))}<br>${num(p.ha)} ha en la provincia · ${num(p.pct)} % de la superficie evaluada`,
+    leyenda: () => `<h4>Inundación detectada (GFM)</h4>${filaLeyenda(GFM_ROJO, '27/12/2026 · Santa Elena, 23/12/2026', 'opacity:.85')}` +
+      '<div class="row" style="font-size:10.5px;color:#5a6072">Sin rojo no significa sin inundación: hay zonas que el satélite no pudo evaluar.</div>',
   };
 }
 
@@ -117,7 +136,11 @@ function refrescar(clave) {
   if (!l) return;
   if (l._imgs) { // capa ráster: una imagen por categoría
     Object.entries(l._imgs).forEach(([k, img]) => (visibles[clave].has(k) ? l.addLayer(img) : l.removeLayer(img)));
-  } else { l.clearLayers(); l.addData(datos[clave]); }
+  } else {
+    l.clearLayers(); l.addData(datos[clave]);
+    Object.entries(l._extra || {}).forEach(([k, img]) => visibles[clave].has(k) && l.addLayer(img)); // categorías bajas, como imagen
+  }
+  if (d.alFondo) l.bringToBack();
   const cats = catsVisibles(clave);
   leyenda(clave, activas.has(clave) && (!d.cats || cats.length) ? d.leyenda(datos[clave], cats) : null, d.pane === 'amenaza' ? 20 : 30);
   emitir('capas', clave);
@@ -152,6 +175,11 @@ export async function activar(clave, si) {
           if (d.popup) l.bindPopup(d.popup(f.properties));
         },
       });
+      if (CONFIG.capas[clave].imagenes) {
+        const im = await cargar(CONFIG.capas[clave].imagenes);
+        capas[clave]._extra = Object.fromEntries(Object.entries(im.archivos).map(([k, url]) =>
+          [k, L.imageOverlay(url, im.limites, { pane: d.pane, opacity: CONFIG.capas[clave].opacidad, className: 'img-pixel' })]));
+      }
     } finally { cargando(false); }
   }
   activar2(clave);
@@ -165,9 +193,9 @@ function activar2(clave) {
 // ---- interruptores: casilla de la capa + una casilla por categoría ----
 export function interruptor(clave, muestra, marcado = false) {
   const d = DEF[clave];
-  if (d.cats && !visibles[clave]) visibles[clave] = new Set(d.cats().map((c) => c[0]));
+  if (d.cats && !visibles[clave]) visibles[clave] = new Set(d.cats().filter((c) => c[3] !== true).map((c) => c[0]));
   const subs = d.cats
-    ? `<div class="subcats">${d.cats().map((c) => `<label class="chk sub-chk"><input type="checkbox" data-cat="${esc(c[0])}" data-de="${clave}" checked>` +
+    ? `<div class="subcats">${d.cats().map((c) => `<label class="chk sub-chk"><input type="checkbox" data-cat="${esc(c[0])}" data-de="${clave}" ${c[3] === true ? '' : 'checked'}>` +
         `<span class="sw" style="${d.muestraCat(c)}"></span>${esc(c[1])}</label>`).join('')}</div>`
     : '';
   return `<div class="capa-grupo"><label class="chk"><input type="checkbox" data-capa="${clave}" ${marcado ? 'checked' : ''}>` +

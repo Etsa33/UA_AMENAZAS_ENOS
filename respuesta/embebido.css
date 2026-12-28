@@ -1,0 +1,5 @@
+/* los 5 módulos dentro del Geoportal MTDH: el encabezado y las pestañas son los del Geoportal */
+.embebido .topbar,.embebido .modulos,.embebido .inicio,.embebido .exp-mapa{display:none!important}
+.embebido .franja{display:block}
+.embebido .franja{display:block;flex:none;padding:6px 12px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1060}
+@media (max-width:760px){.embebido .franja{padding:5px 8px}.franja #kpis{flex-wrap:wrap;gap:6px}.franja #kpis>.kpi{flex:1 1 30%;padding:3px 7px;border-bottom-width:2px}.franja .kpi-ic{display:none}.franja #kpis .kpi-v{font-size:14px}.franja .kpi-l{font-size:9px}}

@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geoportal de Gestión de Riesgos · MTDH</title>
+<title>Geoportal MTDH</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
 <link rel="stylesheet" href="assets/css/estilos.css">
+<link rel="stylesheet" href="assets/css/unificado.css">
 </head>
 <body class="mod-prev panel-abierto info-abierta">
 <header class="topbar">
@@ -18,12 +19,23 @@
       <span></span><span></span><span></span>
     </button>
     <div class="brand-text">
-      <h1>Geoportal de Gestión de Riesgos · Unidades de Atención del MTDH</h1>
-      <p>Subsecretaría de Gestión de Datos y Estudios · Dirección de Gestión de Información y Datos</p>
+      <h1>Geoportal MTDH</h1>
+      <p>Prevención, preparación y respuesta ante el Fenómeno de El Niño</p>
     </div>
   </div>
   <img class="logo-gob" src="assets/img/logo_encabezado.png" alt="Gobierno del Ecuador · Ministerio de Trabajo y Desarrollo Humano">
 </header>
+
+<nav class="modulos" aria-label="Módulos">
+  <button class="mod-btn active" data-mod="prev">Prevención</button>
+  <button class="mod-btn" data-mod="prep">Preparación</button>
+  <button class="mod-btn" data-mod="resp">Respuesta</button>
+</nav>
+
+<nav class="submods" id="submods" aria-label="Módulos de Respuesta" hidden></nav>
+
+<!-- datos generales del módulo activo -->
+<section class="franja" id="franja" aria-label="Datos generales"></section>
 
 <main class="escena">
   <div id="map"></div>
@@ -39,12 +51,6 @@
 
   <!-- ============ PANEL IZQUIERDO (filtros) ============ -->
   <aside class="panel panel-izq" id="panelIzq" aria-label="Filtros">
-    <nav class="modulos" role="tablist">
-      <button class="mod-btn active" data-mod="prev" role="tab">Prevención</button>
-      <button class="mod-btn" data-mod="prep" role="tab">Preparación</button>
-      <button class="mod-btn" data-mod="resp" role="tab">Respuesta</button>
-    </nav>
-
     <section class="card">
       <h2><span class="dot"></span>Filtros territoriales</h2>
       <label>Provincia<select id="fProv"><option value="">Todas</option></select></label>
@@ -59,7 +65,7 @@
       <h2><span class="dot"></span>Mapa base</h2>
       <div class="seg" id="segBase">
         <button class="seg-btn active" data-base="osm">OpenStreetMap</button>
-        <button class="seg-btn" data-base="claro">Claro</button>
+        <button class="seg-btn" data-base="oscuro">Oscuro</button>
         <button class="seg-btn" data-base="sat">Satélite</button>
       </div>
     </section>

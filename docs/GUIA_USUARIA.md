@@ -7,16 +7,16 @@ Carpetas de referencia en la computadora de trabajo:
 | Nombre en esta guía | Ruta |
 |---|---|
 | **Carpeta del proyecto** | `C:\Users\ANAI\OneDrive\Desktop\EABG\01_procesos\03_geoportal` |
-| **Carpeta del geoportal** (la que se publica) | `...\03_geoportal\GEOPORTAL_MTDH` |
+| **Carpeta del geoportal** (la que se publica) | `...\03_geoportal\GEOPORTAL_MTDH_UNIFICADO` |
 | **Insumos** (no se modifican) | `...\03_geoportal\00_fuentes` |
-| **Scripts de procesamiento** | `...\03_geoportal\02_procesamiento\scripts` |
+| **Scripts de procesamiento** | `...\03_geoportal\02_procesamiento\geoportal_unificado` |
 
 ---
 
 ## 1. Abrir el proyecto en Visual Studio Code
 
 1. Instale Visual Studio Code desde https://code.visualstudio.com (opciones por defecto).
-2. Abra Visual Studio Code → menú **File / Archivo → Open Folder / Abrir carpeta…** → elija la **carpeta del geoportal** `GEOPORTAL_MTDH`.
+2. Abra Visual Studio Code → menú **File / Archivo → Open Folder / Abrir carpeta…** → elija la **carpeta del geoportal** `GEOPORTAL_MTDH_UNIFICADO`.
 3. A la izquierda verá `index.html`, `config`, `assets`, `data` y `docs`.
 4. Para abrir una terminal dentro de VS Code: menú **Terminal → New Terminal**. Se abre PowerShell ubicado en la carpeta del geoportal.
 
@@ -37,7 +37,7 @@ Para **regenerar los datos** se usa el entorno conda `geo` (sección 5).
 
 Los navegadores bloquean la lectura de datos si se abre `index.html` con doble clic, por eso se usa un servidor local.
 
-1. En PowerShell, ubíquese en la **carpeta del proyecto** (la que contiene `GEOPORTAL_MTDH`):
+1. En PowerShell, ubíquese en la **carpeta del proyecto** (la que contiene `GEOPORTAL_MTDH_UNIFICADO`):
    ```powershell
    cd "C:\Users\ANAI\OneDrive\Desktop\EABG\01_procesos\03_geoportal"
    ```
@@ -46,7 +46,7 @@ Los navegadores bloquean la lectura de datos si se abre `index.html` con doble c
    python -m http.server 8765 --bind 127.0.0.1
    ```
    Debe aparecer `Serving HTTP on 127.0.0.1 port 8765`. **No cierre esa ventana** mientras prueba.
-3. En el navegador (Chrome o Edge), abra: **http://127.0.0.1:8765/GEOPORTAL_MTDH/**
+3. En el navegador (Chrome o Edge), abra: **http://127.0.0.1:8765/GEOPORTAL_MTDH_UNIFICADO/**
 4. Para detener el servidor: en la ventana de PowerShell presione `Ctrl + C`.
 
 > Si aparece el error de puerto ocupado (`Address already in use`), cambie `8765` por otro número, por ejemplo `8790`, en el comando y en la dirección.
@@ -60,42 +60,11 @@ Los navegadores bloquean la lectura de datos si se abre `index.html` con doble c
 
 ## 4. Publicar en GitHub Pages
 
-La computadora no tiene Git instalado; el procedimiento usa la página web de GitHub, que no requiere instalar nada. (Alternativa: GitHub Desktop, https://desktop.github.com).
+El Geoportal se publica desde la rama `main` del repositorio `UA_AMENAZAS_ENOS`: https://etsa33.github.io/UA_AMENAZAS_ENOS/
 
-### 4.1 Crear el repositorio
-
-1. Ingrese a https://github.com con su cuenta (`etsa33`).
-2. Botón **New** (o **+ → New repository**).
-3. **Repository name**: por ejemplo `GEOPORTAL_MTDH_RIESGOS`. **No use** el nombre del repositorio existente `UA_AMENAZAS_ENOS` (la versión 6 sigue publicada allí).
-4. Marque **Public** (GitHub Pages gratuito requiere repositorio público).
-5. No marque «Add a README» (el proyecto ya trae uno). Clic en **Create repository**.
-
-### 4.2 Subir los archivos
-
-1. En el repositorio nuevo, clic en **uploading an existing file** (o **Add file → Upload files**).
-2. Abra en el Explorador de Windows la carpeta `GEOPORTAL_MTDH`, seleccione **todo su contenido** (`index.html`, `README.md`, `.nojekyll`, `.gitignore` y las carpetas `assets`, `config`, `data`, `docs`) y arrástrelo a la página. Se deben subir las carpetas con su estructura, **no** la carpeta `GEOPORTAL_MTDH` misma: `index.html` debe quedar en la raíz del repositorio.
-   - Si el Explorador no muestra `.nojekyll` y `.gitignore`: menú **Ver → Mostrar → Elementos ocultos**.
-   - La web de GitHub acepta hasta 100 archivos por carga y 25 MB por archivo. El proyecto tiene unos 45 archivos y el mayor pesa 8 MB, así que cabe en una sola carga. Si el navegador no sube carpetas, súbalas una por una creando cada carpeta.
-3. Al final de la página escriba un mensaje (por ejemplo `Primera versión del geoportal`) y clic en **Commit changes**. Espere a que termine la carga.
-
-### 4.3 Activar GitHub Pages
-
-1. En el repositorio: **Settings → Pages** (menú izquierdo).
-2. En **Build and deployment → Source** elija **Deploy from a branch**.
-3. En **Branch** elija `main` y la carpeta `/ (root)`. Clic en **Save**.
-4. Espere 1 a 3 minutos. Arriba aparecerá: *Your site is live at* `https://etsa33.github.io/GEOPORTAL_MTDH_RIESGOS/`.
-
-### 4.4 Verificar la publicación
-
-1. Abra la dirección publicada. Deben verse el encabezado, el mapa y los tres módulos.
-2. Presione F12 → Consola y verifique que no haya errores en rojo.
-3. Pruebe: filtrar una provincia, activar una capa, cambiar a Preparación y Respuesta, y una descarga en Excel.
-4. Si ve una página 404, espere unos minutos más y confirme que `index.html` está en la raíz del repositorio (no dentro de una subcarpeta).
-5. Para ver el avance de la publicación: pestaña **Actions** del repositorio.
-
-### 4.5 Actualizar archivos publicados
-
-**Add file → Upload files**, arrastre los archivos modificados (con el mismo nombre y en la misma carpeta) y **Commit changes**. GitHub los reemplaza y vuelve a publicar en 1 a 3 minutos. Para subir un archivo dentro de una carpeta, primero entre a esa carpeta en la página del repositorio.
+1. Ejecute el control de datos personales: `python 06_control_datos_personales.py` (carpeta de scripts). Si informa hallazgos, no publique.
+2. Entre al repositorio en GitHub → **Add file → Upload files**. Arrastre los archivos modificados, en la misma carpeta y con el mismo nombre, y presione **Commit changes**.
+3. Espere de 1 a 3 minutos y recargue la página con `Ctrl + Shift + R`.
 
 ## 5. Actualizar capas y configuraciones sin rehacer el geoportal
 
@@ -111,29 +80,18 @@ Guarde, recargue con `Ctrl + Shift + R` y, si todo está bien, suba el archivo a
 
 ### 5.2 Regenerar datos con los scripts
 
-Los scripts están en `02_procesamiento\scripts` (no se publican en GitHub). Antes de ejecutarlos, abra PowerShell y configure el entorno (siempre los cuatro comandos juntos):
+Los scripts están en `02_procesamiento\geoportal_unificado` (no se publican). Use el entorno `geo`: `C:\Users\ANAI\anaconda3\envs\geo\python.exe`.
 
-```powershell
-cd "C:\Users\ANAI\OneDrive\Desktop\EABG\01_procesos\03_geoportal\02_procesamiento\scripts"
-$env:PROJ_LIB = "C:\Users\ANAI\anaconda3\envs\geo\Library\share\proj"
-$env:PROJ_DATA = $env:PROJ_LIB
-$py = "C:\Users\ANAI\anaconda3\envs\geo\python.exe"
-```
-
-Luego ejecute el script que corresponda, por ejemplo: `& $py 08_eventos_sngr.py`.
-
-| Para actualizar… | Reemplace el insumo en `00_fuentes` y ejecute | Archivo que cambia en `data/` |
+| Para actualizar… | Script | Archivo que cambia |
 |---|---|---|
-| Unidades de Atención (nuevo corte) | `01_exposicion_ua.py` → `03_matriz_excel_shp.py` → `04_capas_web.py` → `06_cruces_ua_preparacion_respuesta.py` | `ua_oct2026.json`, matriz Excel y shapefiles en `03_salidas` |
-| Límites DPA (MDG) | `07_dpa_topologia.py` → `05_listas_dpa.py` | `dpa_*.geojson`, `dpa_lista.json` |
-| Advertencia INAMHI, GFM, estado de UA | `04_capas_web.py` → `06_cruces_ua_preparacion_respuesta.py` | `advertencia_*.geojson`, `gfm_*.geojson`, `ua_oct2026.json` |
-| Eventos SNGR (se descargan solos del Google Sheet) | `08_eventos_sngr.py` | `eventos_sngr.json` |
-| Kits, bono y brigadas | `09_acciones_provincia.py` | `acciones_provincia.json` |
-| Viviendas (≈ 10 minutos) | `10_viviendas_expuestas.py` | `viviendas_parroquia.json` |
+| Unidades de Atención y advertencia INAMHI | `01_ua_noviembre.py` | `data/ua.json`, `data/advertencia_inamhi.geojson` |
+| Eventos SNGR (se descargan solos) | `02_eventos_sngr.py` | `data/eventos_sngr.json` |
+| SITREP y los cinco módulos de respuesta | `03_modulos_respuesta.py` | `data/sitrep.json`, `respuesta/` |
+| Alojamientos activos (después del 03) | `04_alojamientos_activos.py` | `data/alojamientos_activos.json` |
+| Inundación GFM (después del 01) | `05_gfm.py` | `data/gfm_inundacion.geojson`, `data/ua.json` |
+| Control previo a publicar (siempre al final) | `06_control_datos_personales.py` | `data/ua.json` |
 
-Orden completo cuando cambian varios insumos: `01 → 03 → 04 → 07 → 05 → 06 → 08 → 09 → 10`.
-
-Si cambia el **nombre** de un archivo de datos (por ejemplo, una nueva advertencia `advertencia_inamhi_93.geojson`), actualice su `"url"` en `config/capas.json`. Las fechas de corte que se muestran en pantalla y en las notas están en los módulos `assets/js/modulos/*.js` (textos como «08/12/2026»): búsquelas con `Ctrl + Shift + F` en VS Code y reemplácelas.
+Las fechas de corte que se muestran en pantalla están en `assets/js/capas.js`, `puntos.js`, `descargas.js` y `modulos/*.js`.
 
 Después de regenerar: pruebe localmente (sección 2), revise la consola (sección 3) y suba solo los archivos cambiados (sección 4.5).
 

@@ -1,9 +1,10 @@
-// Descargas (Etapa 7): Excel (ExcelJS) y GeoJSON generados en el navegador con los filtros activos
+// Descargas (Etapa 7): Excel (ExcelJS) generados en el navegador con los filtros activos
 // (territorio, selección por polígono y filtros propios de cada módulo). Cada Excel incluye una hoja
 // CRITERIOS con la fecha de generación, la fecha de corte, los filtros aplicados y las fuentes.
 import { esc, $, cargando } from './nucleo.js';
 import { nombreTerritorio, territorioActual } from './interfaz.js';
 import { haySeleccion } from './seleccion.js';
+import { UA_META } from './ua.js';
 
 const MORADO = 'FF454193';
 const hoy = () => new Date().toLocaleString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -71,17 +72,6 @@ export async function descargarExcel({ base, titulo, hojas, criterios = [], fuen
   } finally { cargando(false); }
 }
 
-// GeoJSON de puntos (EPSG:4326) con propiedades legibles
-export function descargarGeoJSON({ base, filas, columnas, lat = 'lat', lon = 'lon' }) {
-  const feats = filas.filter((f) => f[lat] != null && f[lon] != null).map((f) => ({
-    type: 'Feature',
-    geometry: { type: 'Point', coordinates: [+f[lon], +f[lat]] },
-    properties: Object.fromEntries(columnas.map(([k, et]) => [et, typeof k === 'function' ? k(f) : f[k] ?? null])),
-  }));
-  const gj = { type: 'FeatureCollection', name: base, crs: { type: 'name', properties: { name: 'urn:ogc:def:crs:OGC:1.3:CRS84' } }, features: feats };
-  guardar(new Blob([JSON.stringify(gj)], { type: 'application/geo+json' }), `${nombreArchivo(base)}.geojson`);
-}
-
 // tarjeta de descargas: items = [{ id, txt, tipo: 'xlsx' | 'geojson' }]
 export const tarjetaDescargas = (items, nota = '') => `
   <section class="card">
@@ -110,9 +100,12 @@ export const COLS_UA = [
   ['tipo_admin', 'Tipo de administración', 22], ['cooperante', 'Cooperante', 24], ['tipo', 'Tipo de atención', 14], ['area', 'Área (urbana/rural)', 11],
   ['hombre', 'Usuarios hombres', 10], ['mujer', 'Usuarias mujeres', 10], ['total', 'Total de usuarios', 10],
   ['susc_inund', 'Susceptibilidad a inundaciones', 16], ['susc_movma', 'Susceptibilidad a movimientos en masa', 18], ['multiamena', 'Expuesta (inundaciones o movimientos en masa)', 18],
-  ['adv_nivel', 'Nivel de advertencia INAMHI n.º 92', 16], ['adv_crecida', 'En zona de crecida (INAMHI)', 13],
-  ['gfm_inund', 'En zona inundada (GFM 05/12/2026)', 14], ['estado_ua', 'Estado de atención (08/12/2026)', 15], ['atencion_ua', 'Detalle de atención', 18],
-  ['lat', 'Latitud', 11], ['lon', 'Longitud', 11], ['corte', 'Corte', 12],
+  ['ppt_ene', 'Precipitación pronosticada enero 2027 (mm)', 15], ['niv_ene', 'Nivel de precipitación enero', 13],
+  ['ppt_feb', 'Precipitación pronosticada febrero 2027 (mm)', 15], ['niv_feb', 'Nivel de precipitación febrero', 13],
+  ['prioridad', 'Prioridad de alerta', 13],
+  ['adv_nivel', 'Nivel de advertencia INAMHI', 16], ['adv_crecida', 'En zona de crecida (INAMHI)', 13],
+  ['gfm_inund', 'A menos de 100 m de inundación (GFM 27/12/2026; Santa Elena, 23/12)', 14], ['estado_ua', 'Estado de atención (08/12/2026)', 15], ['atencion_ua', 'Detalle de atención', 18],
+  ['x', 'X (UTM 17S)', 12], ['y', 'Y (UTM 17S)', 12], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11], [() => UA_META.corte, 'Corte', 15],
 ];
 
 export const COLS_ALOJ = [
@@ -123,12 +116,18 @@ export const COLS_ALOJ = [
   [(p) => (p.mtdh === 1 ? 'Sí' : 'No'), 'Vinculado al MTDH', 11], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11],
 ];
 
+export const COLS_ACT = [
+  ['nom', 'Nombre del alojamiento', 44], ['tipo', 'Tipo', 18], ['prov', 'Provincia', 16], ['canton', 'Cantón', 18], ['parroq', 'Parroquia', 22],
+  [(a) => a.apertura.split('-').reverse().join('/'), 'Fecha de apertura', 12], ['fam', 'Familias alojadas', 10], ['per', 'Personas alojadas', 10],
+  ['ubic', 'Ubicación', 24], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11],
+];
+
 const fechaEv = (e) => e.f.split('-').reverse().join('/');
 export const COLS_EV = [
   ['id', 'N.º de evento SNGR', 10], [fechaEv, 'Fecha del evento', 11],
   [(e) => (e.am === 'I' ? 'Inundaciones' : 'Movimientos en masa'), 'Amenaza', 18], ['tipo', 'Tipo de evento', 18],
   ['prov', 'Provincia', 16], ['can', 'Cantón', 18], ['par', 'Parroquia', 22], ['cod_cc', 'Código parroquia (MDG)', 11], ['sector', 'Sector', 30],
-  ['af', 'Personas afectadas', 10], ['dm', 'Personas damnificadas', 11], ['fa', 'Personas fallecidas', 10],
+  ['af', 'Personas afectadas', 10], ['fd', 'Familias damnificadas', 11], ['dm', 'Personas damnificadas', 11], ['fa', 'Personas fallecidas', 10],
   ['ev', 'Personas evacuadas', 10], ['al', 'Personas albergadas', 10], ['va', 'Viviendas afectadas', 10], ['vd', 'Viviendas destruidas', 10],
   [(e) => (e.ca || []).join('; '), 'Cuerpos de agua citados', 26],
   [(e) => (e.lat != null ? 'Sí' : 'No'), 'Coordenada validada en la parroquia', 13],
