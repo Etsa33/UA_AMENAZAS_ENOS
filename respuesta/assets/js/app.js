@@ -899,10 +899,14 @@
   let rendPuntos;
   const mkPunto = new Map(), mkExtra = new Map(); // id del punto -> marcador
   const enFiltro = enProv;
+  // bodega, dirección provincial y centro de acopio en el mismo lugar: se corren unos píxeles para que ninguno tape a otro
+  const PuntoCorrido = L.CircleMarker.extend({ _project() { L.CircleMarker.prototype._project.call(this); if (this.options.corre) { this._point = this._point.add(this.options.corre); this._updateBounds(); } } });
+  const juntos = (a, b) => Math.hypot((a.lat - b.lat) * 110574, (a.lon - b.lon) * 111320) < 300;
+  const corrido = (p) => ([...CENTROS, ...PUNTOS].some((x) => x.tipo !== p.tipo && juntos(x, p)) ? [p.tipo === 'Bodega' ? 12 : -12, 11] : null);
   function marcadorPunto(p) {
     rendPuntos ||= L.svg({ pane: 'puntos' });
     const cap = vista() === 'cap'; // en capacidad institucional el color es por tipo; en SENAE, por su papel en las rutas
-    return L.circleMarker([p.lat, p.lon], { ...estiloPunto(cap ? { rol: p.tipo === 'Bodega' ? 'partida' : 'entrega' } : p), renderer: rendPuntos })
+    return new PuntoCorrido([p.lat, p.lon], { ...estiloPunto(cap ? { rol: p.tipo === 'Bodega' ? 'partida' : 'entrega' } : p), renderer: rendPuntos, corre: cap ? corrido(p) : null })
       .bindTooltip(`${esc(p.nombre)}${cap ? '' : `<br><i>${esc(p.rol)}</i>`}`, { className: 'tt', direction: 'top', offset: [0, -6] })
       .bindPopup(() => (cap ? popupCap(p) : popupPunto(p)), { maxWidth: 330, minWidth: cap ? 220 : 270 })
       .on('popupopen', () => { if (cap) { quitarSel(); estado.det = p.id; pintarDetalle(); marcarLista(); } else { rutaDe = p.id; pintarRutas(); pintarLeyenda(); } $('rDes').value = `P:${p.id}`; $('rDesTxt').hidden = true; $('rError').textContent = ''; });
@@ -911,7 +915,7 @@
     if (!capaBase) return;
     capaBase.clearLayers(); mkPunto.clear();
     const v = vista(), cap = v === 'cap', vis = cap ? new Set(filtrados().map((p) => p.id)) : null;
-    const lista = PUNTOS.filter((p) => (cap ? vis.has(p.id) && $(p.tipo === 'Bodega' ? 'cBodegas' : 'cDirecciones').checked : conRutas() && enFiltro(p)));
+    const lista = PUNTOS.filter((p) => (cap ? vis.has(p.id) && $(p.tipo === 'Bodega' ? 'cBodegas' : 'cDirecciones').checked : conRutas() && p.rol && enFiltro(p))); // sin rol = bodega sin rutas FedEx
     // las bodegas encima de las direcciones provinciales
     [...lista].sort((a, b) => (a.tipo === 'Bodega') - (b.tipo === 'Bodega')).forEach((p) => mkPunto.set(p.id, marcadorPunto(p).addTo(capaBase)));
     if (cap) [['nBodegas', 'Bodega'], ['nDirecciones', 'Dirección provincial']].forEach(([id, t]) => ($(id).textContent = nf.format(filtrados(t).length)));
