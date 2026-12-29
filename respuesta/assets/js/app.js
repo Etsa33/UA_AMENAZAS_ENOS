@@ -1261,6 +1261,7 @@
       // indicadores: los bloques del panel derecho que alcanzan en la altura del mapa (sin el listado)
       const cPan = await foto($('panelDer'), `width:${AN}px;height:auto;overflow:visible;border:0;box-shadow:none;`, (t) => {
         if (SOLO) { t.querySelector('.ambito').after($('kpis').cloneNode(true)); t.querySelectorAll('.otro').forEach((x) => x.remove()); }
+        if (!SOLO) t.querySelector('.ambito').after($('kpis').cloneNode(true));
         t.querySelector('#lista')?.closest('.card').remove(); if (!estado.det) t.querySelector('#detalle').closest('.card').remove(); t.querySelectorAll('[hidden], details:not([open]) > :not(summary)').forEach((x) => x.remove()); // html2canvas dibuja también lo que está plegado
         while (t.children.length > 3 && t.offsetHeight > altoIzq / S) t.lastElementChild.remove();
       });
@@ -1348,14 +1349,23 @@
     if (v !== 'cap' && estado.txt) { estado.txt = ''; $('fTxt').value = ''; }
     if (soloProv() && estado.can) fijar('prov', estado.prov); else { pintarDpa(); actualizar(ajustar); }
   }
+  const MEM = {}, FILT = ['prov', 'can', 'par', 'cen', 'sel', 'det', 'txt'];
+  function ponerFiltros(m) {
+    const f = MEM[m] || {};
+    map.stop(); estado.sel = f.sel ?? null; estado.det = f.det || ''; estado.txt = f.txt || ''; $('fTxt').value = estado.txt;
+    fijar('prov', f.prov || ''); if (f.can) fijar('can', f.can); if (f.par) fijar('par', f.par); if (f.cen) fijar(f.par ? 'par' : f.can ? 'can' : 'prov', f.par || f.can || f.prov || '', f.cen);
+    map.stop(); if (f.centro) map.setView(f.centro, f.zoom, { animate: false }); else verPais(false);
+  }
   function irModulo(m) {
     if (SOLO) return;
     if (!MODS.includes(m)) { document.body.classList.add('en-inicio'); return; }
     const deInicio = document.body.classList.contains('en-inicio');
-    document.body.classList.remove('en-inicio'); estado.mod = m;
+    document.body.classList.remove('en-inicio'); const antes = estado.mod, cambia = !deInicio && antes !== m;
+    if (cambia) { MEM[antes] = { ...Object.fromEntries(FILT.map((k) => [k, estado[k]])), centro: map.getCenter(), zoom: map.getZoom() }; Object.assign(estado, { prov: '', can: '', par: '', cen: null, sel: null, det: '', txt: '' }); }
+    estado.mod = m;
     if (deInicio) map.invalidateSize();
     cambiarVista();
-    if (!estado.prov) verPais(false);
+    if (cambia) ponerFiltros(m); else if (!estado.prov) verPais(false);
   }
   const aHash = () => irModulo(location.hash.slice(1));
 

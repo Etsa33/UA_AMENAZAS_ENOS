@@ -53,7 +53,7 @@ body.panel-abierto .hamb span:nth-child(2){opacity:1}
 /* con siete datos generales, en pantallas medianas se omite el ícono para que las cifras quepan */
 @media (max-width:1200px){.franja{gap:6px}.fr{padding:4px 8px}.fr-ic{display:none}}
 /* UA agrupadas: aro con la proporción de cada tipo */
-.pt-cerrada{background:#1F2937;border:2px solid #fff;box-shadow:0 0 0 1px #1F2937}.pt-suspendida{background:#FFC60A;border:2px solid #1F2937}
+
 .ua-gr{display:grid;place-items:center;width:100%;height:100%;padding:4px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 1px 6px 2px rgba(0,0,0,.28);box-sizing:border-box}
 .ua-gr b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#1d2240;font:700 11.5px Montserrat,sans-serif;font-variant-numeric:tabular-nums}
 .ua-gr.mini{display:inline-grid;width:19px;height:19px;padding:3px;flex:none;background:conic-gradient(#c026a3 0 65%,#8A84D6 65% 100%);box-shadow:none}
@@ -66,4 +66,3 @@ body.panel-abierto .hamb span:nth-child(2){opacity:1}
 .ruta span{margin-left:4px;padding-left:9px;border-left:1px solid var(--line)}
 .ruta button{border:0;padding:0;background:none;color:var(--azul);font:600 12px Montserrat,sans-serif;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 @media (max-width:760px){.ruta{font-size:11px;padding:5px 9px;max-width:calc(100% - 120px);flex-wrap:wrap}.ruta span{border:0;padding:0;margin:0}}
-.solo-resp{display:none}.mod-resp .solo-resp{display:block}

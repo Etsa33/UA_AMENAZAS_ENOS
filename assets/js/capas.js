@@ -3,6 +3,8 @@
 import { CONFIG, cargar, cargando, emitir, esc } from './nucleo.js';
 import { map, leyenda, filaLeyenda } from './mapa.js';
 import { renderer } from './puntos.js';
+import { ayuda } from './ayuda.js';
+import { UA_META, fechaGfm } from './ua.js';
 
 export const fechaHora = (s) => {
   const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
@@ -101,7 +103,7 @@ const GFM_PROV = ['Guayas', 'Los Ríos', 'Manabí', 'Santa Elena', 'Esmeraldas',
 const num = (v, d = 0) => Number(v).toLocaleString('es-EC', { maximumFractionDigits: d });
 function defGfm() {
   return {
-    nombre: 'Inundación detectada por satélite (27/12/2026)',
+    get nombre() { return `Inundación detectada por satélite (${UA_META.gfm.fecha})`; },
     pane: 'respuesta',
     campo: 'prov',
     cats: () => GFM_PROV.map((p) => [p, p, GFM_ROJO]),
@@ -112,7 +114,7 @@ function defGfm() {
     // el borde fino mantiene visibles las manchas pequeñas al alejar el mapa
     estilo: () => ({ color: GFM_ROJO, weight: 1.8, opacity: 0.9, fillColor: GFM_ROJO, fillOpacity: 0.75 }),
     tooltip: (p) => `<b>${esc(p.prov)}</b>: inundación detectada el ${esc(p.fecha.split('-').reverse().join('/'))}<br>${num(p.ha)} ha en la provincia · ${num(p.pct)} % de la superficie evaluada`,
-    leyenda: () => `<h4>Inundación detectada (GFM)</h4>${filaLeyenda(GFM_ROJO, '27/12/2026 · Santa Elena, 23/12/2026', 'opacity:.85')}` +
+    leyenda: () => `<h4>Inundación detectada (GFM)</h4>${filaLeyenda(GFM_ROJO, fechaGfm(), 'opacity:.85')}` +
       '<div class="row" style="font-size:10.5px;color:#5a6072">Sin rojo no significa sin inundación: hay zonas que el satélite no pudo evaluar.</div>',
   };
 }
@@ -188,15 +190,15 @@ function activar2(clave) {
 }
 
 // ---- interruptores: casilla de la capa + una casilla por categoría ----
-export function interruptor(clave, muestra, marcado = false) {
+export function interruptor(clave, muestra, marcado = false, concepto = '') {
   const d = DEF[clave];
   if (d.cats && !visibles[clave]) visibles[clave] = new Set(d.cats().filter((c) => c[3] !== true).map((c) => c[0]));
   const subs = d.cats
-    ? `<div class="subcats">${d.cats().map((c) => `<label class="chk sub-chk"><input type="checkbox" data-cat="${esc(c[0])}" data-de="${clave}" ${c[3] === true ? '' : 'checked'}>` +
+    ? `<div class="subcats${d.cats().every((c) => c[1].length < 14) ? ' dos' : ''}${new Set(d.cats().map((c) => c[2])).size === 1 ? ' un-color' : ''}">${d.cats().map((c) => `<label class="chk sub-chk"><input type="checkbox" data-cat="${esc(c[0])}" data-de="${clave}" ${c[3] === true ? '' : 'checked'}>` +
         `<span class="sw" style="${d.muestraCat(c)}"></span>${esc(c[1])}</label>`).join('')}</div>`
     : '';
-  return `<div class="capa-grupo"><label class="chk"><input type="checkbox" data-capa="${clave}" ${marcado ? 'checked' : ''}>` +
-    `<span class="sw" style="${muestra}"></span>${esc(d.nombre)}</label>${subs}</div>`;
+  return `<div class="capa-grupo"${concepto ? ` data-ayuda="${concepto}"` : ''}><label class="chk"><input type="checkbox" data-capa="${clave}" ${marcado ? 'checked' : ''}>` +
+    `<span class="sw" style="${muestra}"></span><span>${esc(d.nombre)}</span>${concepto ? ayuda(concepto) : ''}</label>${subs}</div>`;
 }
 
 export function conectarInterruptores(cont) {

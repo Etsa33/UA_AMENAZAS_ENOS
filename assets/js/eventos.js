@@ -50,7 +50,7 @@ export function pintarEventos(lista, mostrar = true) {
     g.addLayers(eventosGraves(lista).filter((e) => e.am === k && e.lat != null).map((e) => L.marker([e.lat, e.lon], { pane: 'puntos',
       icon: L.divIcon({ className: '', html: `<span class="ev-p ${CLASE[k]}${late}"></span>`, iconSize: [14, 14] }) })
       .bindTooltip(`${esc(e.tipo)} · ${esc(fFecha(e.f))} · ${fmt(e.fd)} familias damnificadas`, { className: 'tt', direction: 'top' })
-      .bindPopup(() => ficha(e), { maxWidth: 340 })));
+      .bindPopup(() => ficha(e), { maxWidth: 300 })));
     grupos.push(g.addTo(map));
   });
   const filas = ['I', 'M'].filter((k) => verEv[k]).map((k) => `<div class="row"><span class="ev-p ${CLASE[k]}"></span>${NOM_EV[k]}</div>`).join('');

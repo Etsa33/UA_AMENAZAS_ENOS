@@ -11,7 +11,7 @@ viviendas_parroquia.json,"INEC, cartografía censal 2021 (viv_p) + susceptibilid
 dpa_lista.json,MDG 17.07.2026,EPSG:4326,-,0.11,-,"códigos, nombres, extensión y punto de etiqueta de provincias, cantones y parroquias",05_listas_dpa.py
 ua.json,"MTDH, matriz UA_NOV26_AMENAZAS",EPSG:32717,-,6.6,9895,"atributos de la matriz (sin RUC, correos ni teléfonos) + lat, lon, advertencia, GFM y estado","01_ua_noviembre.py, 05_gfm.py y 06_control_datos_personales.py"
 advertencia_inamhi.geojson,"INAMHI, advertencia n.º 95",EPSG:4326,-,0.6,-,"no, year, type, start, end, level","Capa digital; nivel crítico según el PDF oficial"
-gfm_inundacion.geojson,"Copernicus GFM (Sentinel-1), 27/12/2026; Santa Elena, 23/12/2026",EPSG:4326,-,9.1,12925,"prov, fecha, ha, pct","05_gfm.py: por provincia, la imagen más reciente con al menos 1 % evaluado; simplificación 12 m"
-eventos_sngr.json,"SNGR, matriz de eventos peligrosos, 29/08/2026 al 24/12/2026",EPSG:4326,-,0.9,3167,"id, fecha, amenaza, tipo, DPA, sector, afectación, familias damnificadas, lat/lon validadas",02_eventos_sngr.py; el mapa muestra los que tienen 10 o más familias damnificadas
-alojamientos_activos.json,"SNGR, SITREP 170, tabla 5.1",EPSG:4326,-,0.01,44,"nom, tipo, DPA, apertura, fam, per, ubic, lat, lon",04_alojamientos_activos.py; ubicación confirmada o referencial
-sitrep.json,"SNGR, SITREP 170 (27/12/2026, 19h30)",-,-,0.004,24,afectación por provincia,03_modulos_respuesta.py
+gfm_inundacion.geojson,"Copernicus GFM (Sentinel-1), 29/12/2026",EPSG:4326,-,8.3,11218,"prov, fecha, ha, pct","05_gfm.py: por provincia, la imagen más reciente con al menos 1 % evaluado; simplificación 12 m"
+eventos_sngr.json,"SNGR, matriz de eventos peligrosos, 29/08/2026 al 28/12/2026",EPSG:4326,-,1.0,3350,"id, fecha, amenaza, tipo, DPA, sector, afectación, familias damnificadas, lat/lon validadas",02_eventos_sngr.py; el mapa muestra los que tienen 10 o más familias damnificadas
+alojamientos_activos.json,"SNGR, SITREP 172, tabla 5.1",EPSG:4326,-,0.01,45,"nom, tipo, DPA, apertura, fam, per, ubic, lat, lon",04_alojamientos_activos.py; ubicación confirmada o referencial
+sitrep.json,"SNGR, SITREP 172 (29/12/2026, 11h30)",-,-,0.004,24,afectación por provincia,03_modulos_respuesta.py

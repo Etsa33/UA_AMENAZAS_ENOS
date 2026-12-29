@@ -1,18 +1,18 @@
 // Módulo PREPARACIÓN: advertencia INAMHI (niveles + zona de crecida con tramado), alerta nacional,
-// servicio y modalidad, totales de UA dentro de los niveles de advertencia marcados y estado de atención
-// (cerrada, suspendida, sin novedad) donde está reportado (Desarrollo Infantil Integral, CDI y CNH).
+// servicio y modalidad, y totales de UA dentro de los niveles de advertencia marcados.
 import { CONFIG, on, estado, cargar, esc, fmt, $ } from '../nucleo.js';
 import { interruptor, conectarInterruptores, fechaHora, vigencia, categoriasVisibles, capaActiva } from '../capas.js';
 import { UA, UA_META, enTerritorio, enServicio, suma } from '../ua.js';
 import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ } from '../descargas.js';
 import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, modoAlojamientos } from '../alojamientos.js';
+import { filtroServicio, conectarServicio } from '../servicio.js';
+import { descargarMapa } from '../exportar.js';
 import { nuevoVer, casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos } from '../puntos.js';
 import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, NOTA_ALERTA, alertaNacional, kpi, barra, franja } from './comun.js';
 
-let ADV = null, FECHA_EST = '08/12/2026';
+let ADV = null;
 const ver = nuevoVer();
 const c = () => CONFIG.capas.advertencia.colores;
-export const COL_ESTADO = { Cerrada: '#1F2937', Suspendida: '#FFC60A', 'Sin novedad': '#2E9E4F' };
 export const URL_INAMHI = 'https://servicios.inamhi.gob.ec/alertas/';
 export const botonInamhi = () =>
   `<a class="btn-ext" href="${URL_INAMHI}" target="_blank" rel="noopener noreferrer">Ver alertas vigentes del INAMHI ↗</a>`;
@@ -41,49 +41,51 @@ export default {
     ['Advertencia meteorológica', 'INAMHI, advertencia n.º 95 (lluvias y tormentas), del 28/12/2026, 16:00, al 01/01/2027, 16:00; capa digital, con el nivel crítico según el PDF oficial. Alertas vigentes: servicios.inamhi.gob.ec/alertas.'],
     ['Estado de alerta', 'SNGR, alerta roja a nivel nacional.'],
     ['Unidades de Atención', 'MTDH – SIIMTDH, corte noviembre 2026; exposición según la matriz UA_NOV26_AMENAZAS.'],
-    ['Estado de atención de las UA', 'MTDH, matriz «UA suspendidas y cerradas» (unidades CDI y CNH afectadas), respuesta al 08/12/2026.'],
     FUENTE_DPA, FUENTE_BASE,
   ],
   notas: [
     'La advertencia meteorológica es un pronóstico con vigencia definida; los niveles se representan con una transparencia del 30 % para permitir la lectura del mapa base.',
     'La zona de crecida (posible inundación) se representa con contorno celeste y tramado inclinado, sobre las demás capas.',
     'La ubicación de cada UA en la advertencia se determinó por punto en polígono con la capa digital de la advertencia n.º 95; el nivel crítico (17 cantones y la isla Puná) y el nivel alto de Sevilla Don Bosco se tomaron del PDF oficial, porque no constan en la capa. Los totales por servicio y modalidad consideran solo las UA dentro de los niveles marcados.',
-    'El estado de atención solo está reportado para Desarrollo Infantil Integral (CDI y CNH): las unidades que no constan en la matriz de afectadas se presentan como «sin novedad». Para los demás servicios no se muestra estado. De las 114 unidades reportadas, 98 constan en el listado de UA con georreferenciación validada.',
     NOTA_ALERTA, NOTA_SRC,
   ],
   tarjetas: () => `
     <section class="card">
-      <h2><span class="dot"></span>Advertencia INAMHI</h2>
-      ${interruptor('advertencia', `background:linear-gradient(90deg,${c().Medio} 0 33%,${c().Alto} 33% 66%,${c()['Muy Alto']} 66%);opacity:.75`, true)}
+      <h2 data-ayuda="uas"><span class="dot"></span>Unidades de Atención</h2>
+      ${filtroServicio('Prep')}
+      ${casillasPuntos('Prep')}
+    </section>
+    <section class="card">
+      <h2 data-ayuda="adv"><span class="dot"></span>Advertencia INAMHI</h2>
+      ${interruptor('advertencia', `background:linear-gradient(90deg,${c().Medio} 0 33%,${c().Alto} 33% 66%,${c()['Muy Alto']} 66%);opacity:.75`, true, 'adv')}
       <p class="note">Marque o desmarque niveles: los totales se calculan con las UA dentro de los niveles marcados.</p>
       <p class="note" id="advVig"></p>
       ${botonInamhi()}
     </section>
     <section class="card">
-      <h2><span class="dot"></span>Unidades de Atención</h2>
-      ${casillasPuntos('Prep')}
-    </section>
-    <section class="card">
-      <h2><span class="dot"></span>Alojamientos temporales</h2>
+      <h2 data-ayuda="aloj"><span class="dot"></span>Alojamientos temporales</h2>
       ${casillaAlojamientos('Prep')}
     </section>
     ${tarjetaDescargas([
       { id: 'dPrepUA', txt: 'UA en la advertencia', tipo: 'xlsx' },
       { id: 'dPrepAloj', txt: 'Alojamientos temporales', tipo: 'xlsx' },
+      { id: 'dPrepMapa', txt: 'Mapa con los filtros actuales', tipo: 'png' },
     ], 'Se descargan las UA dentro de los niveles de advertencia marcados.')}`,
   async iniciar(cont) {
     conectarInterruptores(cont);
+    conectarServicio('prep', 'Prep');
     conectarPuntos('Prep', ver, () => this.actualizar());
     conectarAlojamientos(() => this.actualizar(), 'Prep');
     const crit = () => {
       const cats = capaActiva('advertencia') ? categoriasVisibles('advertencia') : ['Crítico', 'Muy Alto', 'Alto', 'Medio', 'Crecida'];
       const p = ADV.features[0].properties;
       return [['Servicio', estado.serv || 'Todos'], ['Modalidad', estado.mod || 'Todas'], ['Advertencia INAMHI', `n.º ${p.no}, válida del ${fechaHora(p.start)} al ${fechaHora(p.end)}`],
-        ['Niveles incluidos', cats.join(', ')], ['Corte de UA', UA_META.corte], ['Estado de atención', 'Reportado al 08/12/2026 (CDI y CNH)']];
+        ['Niveles incluidos', cats.join(', ')], ['Corte de UA', UA_META.corte]];
     };
     conectarDescargas({
       dPrepUA: () => descargarExcel({ base: 'UA_advertencia_inamhi', titulo: 'Unidades de Atención en la advertencia meteorológica del INAMHI', criterios: crit(), fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'UA en advertencia', columnas: COLS_UA, filas: this.dentro || [] }] }),
       dPrepAloj: async () => descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales', criterios: [['Alojamientos', modoAlojamientos('Prep')]], fuentes: this.fuentes, hojas: [{ nombre: 'Alojamientos', columnas: COLS_ALOJ, filas: await alojamientosFiltrados('Prep') }] }),
+      dPrepMapa: () => descargarMapa({ base: 'mapa_preparacion', titulo: 'Preparación', fuente: `INAMHI, advertencia n.º ${ADV.features[0].properties.no}; MTDH – SIIMTDH (Unidades de Atención, ${UA_META.corte.toLowerCase()})`, filtros: [estado.serv, estado.mod].filter(Boolean).join(' · ') }),
     });
     ADV = await cargar('advertencia');
     const p = ADV.features[0].properties;
@@ -108,8 +110,6 @@ export default {
     const nivel = (n) => l.filter((u) => u.adv_nivel === n).length;
     const servs = contar(dentro, 'servicio'), mods = contar(dentro, 'mod').slice(0, 10);
     const mxS = servs[0]?.[1] || 1, mxM = mods[0]?.[1] || 1;
-    const conEstado = dentro.filter((u) => u.estado_ua);
-    const mostrarEstado = conEstado.length && (estado.serv === 'DESARROLLO INFANTIL INTEGRAL' || (estado.mod && conEstado.length === dentro.length));
     const fila = (n, v, mx, col) => `<div class="top-row"><span class="top-n" title="${esc(n)}">${esc(n)}</span><span class="top-v">${fmt(v)}</span><span class="tr"><span class="fl" style="width:${(100 * v) / mx}%;background:${col}"></span></span></div>`;
     franja([[fmt(dentro.length), 'UA dentro de la advertencia', 'casa'], [fmt(ex.length), 'De ellas, expuestas', 'alerta'], [fmt(suma(dentro, 'total')), 'Usuarios en esas UA', 'gente'],
       [fmt(nivel('Crítico')), 'UA en nivel crítico', 'lluvia'], [fmt(nivel('Muy Alto')), 'UA en nivel muy alto', 'lluvia'], [fmt(dentro.filter((u) => u.adv_crecida === 'Sí').length), 'UA en zona de crecida', 'agua']]);
@@ -121,11 +121,6 @@ export default {
         ${p.origen ? '<p class="aviso">Capa provisional, digitalizada del PDF del INAMHI. La zona de crecida es aproximada.</p>' : ''}
       </section>
       <p class="corte" style="margin:0">Niveles considerados: ${esc(etiquetaNiveles())}${estado.serv ? ` · ${esc(estado.serv)}` : ''}${estado.mod ? ` · ${esc(estado.mod)}` : ''}</p>
-      ${mostrarEstado ? `<section class="card">
-        <h2><span class="dot"></span>Estado de atención</h2>
-        ${['Cerrada', 'Suspendida', 'Sin novedad'].map((k) => barra(k === 'Cerrada' ? 'Cerradas' : k === 'Suspendida' ? 'Suspendidas' : 'Sin novedad', conEstado.filter((u) => u.estado_ua === k).length, conEstado.length, COL_ESTADO[k])).join('')}
-        <p class="note">Respuesta al ${esc(FECHA_EST)}. Estado reportado para CDI y CNH.</p>
-      </section>` : ''}
       <section class="card">
         <h2><span class="dot"></span>UA por servicio</h2>
         ${servs.length ? servs.map(([k, v]) => fila(k, v, mxS, '#454193')).join('') : '<div class="empty">Sin UA con los filtros actuales</div>'}

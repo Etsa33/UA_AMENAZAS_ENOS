@@ -1,8 +1,9 @@
 // Núcleo: estado compartido, eventos, carga de datos y utilidades de formato.
 export const estado = {
-  modulo: 'prev',          // prev | prep | resp
+  modulo: 'resp',          // resp | prep | prev
   prov: '', can: '', par: '', // códigos DPA (MDG); par = cod_cc de las UA
-  serv: '', mod: '',         // servicio y modalidad de las UA (comunes a los tres módulos)
+  serv: '', mod: '',         // servicio y modalidad de las UA
+  // son los filtros del módulo a la vista: cada módulo conserva los suyos (interfaz.js)
 };
 
 const oyentes = {};

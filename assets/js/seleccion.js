@@ -30,6 +30,15 @@ function quitar(avisar = true) {
   if (avisar) emitir('filtros');
 }
 
+// cada módulo guarda y recupera su propio polígono
+export const tomarSeleccion = () => (anillos ? { dibujo, anillos } : null);
+export function ponerSeleccion(s) {
+  quitar(false);
+  if (!s) return;
+  dibujo = s.dibujo.addTo(map); anillos = s.anillos; estado.seleccion = true;
+  document.body.classList.add('con-seleccion');
+}
+
 export function iniciarSeleccion() {
   const estilo = { color: '#FFC60A', weight: 3, fillColor: '#FFC60A', fillOpacity: 0.08, dashArray: '6 4' };
   L.drawLocal.draw.toolbar.buttons.polygon = 'Seleccionar UA con un polígono';

@@ -31,7 +31,7 @@ export function pintarActivos(mostrar = true) {
     iconCreateFunction: (c) => L.divIcon({ className: '', html: `<span class="act act-n">${c.getChildCount()}</span>`, iconSize: [24, 24] }) });
   grupo.addLayers(l.map((a) => L.marker([a.lat, a.lon], { pane: 'activos',
     icon: L.divIcon({ className: '', html: `<span class="act${refer(a) ? ' act-ref' : ''}"><svg viewBox="0 0 24 24"><path d="M12 4 3 12h3v8h5v-5h2v5h5v-8h3z"/></svg></span>`, iconSize: [20, 20] }) })
-    .bindTooltip(`${esc(a.nom)} · ${fmt(a.fam)} familias`, { className: 'tt', direction: 'top' }).bindPopup(() => ficha(a), { maxWidth: 340 })));
+    .bindTooltip(`${esc(a.nom)} · ${fmt(a.fam)} familias`, { className: 'tt', direction: 'top' }).bindPopup(() => ficha(a), { maxWidth: 300 })));
   grupo.addTo(map);
   leyenda('activos', `<h4>Alojamientos activos (SITREP ${esc(ACT.sitrep)})</h4><div class="row"><span class="act mini"></span>Ubicación confirmada</div>
     <div class="row"><span class="act act-ref mini"></span>Ubicación referencial</div>`, 44);

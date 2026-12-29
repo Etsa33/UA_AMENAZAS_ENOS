@@ -11,8 +11,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
 <link rel="stylesheet" href="assets/css/estilos.css">
 <link rel="stylesheet" href="assets/css/unificado.css">
+<link rel="stylesheet" href="assets/css/adaptable.css">
 </head>
-<body class="mod-prev panel-abierto info-abierta">
+<body class="mod-resp panel-abierto info-abierta">
 <header class="topbar">
   <div class="brand">
     <button class="hamb" id="btnPanel" title="Mostrar u ocultar los filtros" aria-label="Mostrar u ocultar los filtros" aria-expanded="true">
@@ -20,19 +21,19 @@
     </button>
     <div class="brand-text">
       <h1>Geoportal MTDH</h1>
-      <p>Prevención, preparación y respuesta ante el Fenómeno de El Niño</p>
+      <p>Respuesta, preparación y prevención ante el Fenómeno de El Niño</p>
     </div>
   </div>
   <img class="logo-gob" src="assets/img/logo_encabezado.png" alt="Gobierno del Ecuador · Ministerio de Trabajo y Desarrollo Humano">
 </header>
 
 <nav class="modulos" aria-label="Módulos">
-  <button class="mod-btn active" data-mod="prev">Prevención</button>
+  <button class="mod-btn active" data-mod="resp">Respuesta</button>
   <button class="mod-btn" data-mod="prep">Preparación</button>
-  <button class="mod-btn" data-mod="resp">Respuesta</button>
+  <button class="mod-btn" data-mod="prev">Prevención</button>
 </nav>
 
-<nav class="submods" id="submods" aria-label="Módulos de Respuesta" hidden></nav>
+<nav class="submods" id="submods" aria-label="Módulos de Respuesta"></nav>
 
 <!-- datos generales del módulo activo -->
 <section class="franja" id="franja" aria-label="Datos generales"></section>
@@ -53,33 +54,24 @@
   <!-- ============ PANEL IZQUIERDO (filtros) ============ -->
   <aside class="panel panel-izq" id="panelIzq" aria-label="Filtros">
     <section class="card">
-      <h2><span class="dot"></span>Filtros territoriales</h2>
+      <h2 data-ayuda="terr"><span class="dot"></span>Filtros territoriales</h2>
       <label>Provincia<select id="fProv"><option value="">Todas</option></select></label>
       <label>Cantón<select id="fCan" disabled><option value="">Todos</option></select></label>
       <label>Parroquia<select id="fPar" disabled><option value="">Todas</option></select></label>
-    </section>
-
-    <!-- común a los tres módulos -->
-    <section class="card">
-      <h2><span class="dot"></span>Servicio y modalidad</h2>
-      <label>Servicio<select id="fServ"><option value="">Todos</option></select></label>
-      <label>Modalidad<select id="fMod"><option value="">Todas</option></select></label>
-      <p class="note solo-resp">En Respuesta, este filtro se aplica a las Unidades de Atención; no cambia los eventos ni los alojamientos.</p>
+      <button class="btn btn-outline sm full" id="btnLimpiar" title="Quita todos los filtros de esta pestaña; las demás conservan los suyos">Limpiar filtros</button>
     </section>
 
     <!-- tarjetas propias de cada módulo (se completan desde assets/js/modulos/) -->
     <div id="tarjetasModulo"></div>
 
     <section class="card">
-      <h2><span class="dot"></span>Mapa base</h2>
+      <h2 data-ayuda="base"><span class="dot"></span>Mapa base</h2>
       <div class="seg" id="segBase">
         <button class="seg-btn active" data-base="osm">OpenStreetMap</button>
         <button class="seg-btn" data-base="oscuro">Oscuro</button>
         <button class="seg-btn" data-base="sat">Satélite</button>
       </div>
     </section>
-
-    <button class="btn btn-outline full" id="btnLimpiar">Limpiar filtros</button>
   </aside>
 
   <!-- ============ PANEL DERECHO (indicadores) ============ -->

@@ -4,14 +4,15 @@ import { estado, on, cargar, esc } from './nucleo.js';
 export let map;
 const BASES = {
   osm: () => L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
+    maxZoom: 19, crossOrigin: 'anonymous', attribution: '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }),
   oscuro: () => L.layerGroup(['Base', 'Reference'].map((c) =>
     L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_${c}/MapServer/tile/{z}/{y}/{x}`, {
-      maxZoom: 19, maxNativeZoom: 16, attribution: 'Mapa base © Esri, HERE, Garmin, © colaboradores de OpenStreetMap' }))),
+      maxZoom: 19, maxNativeZoom: 16, crossOrigin: 'anonymous', attribution: 'Mapa base © Esri, HERE, Garmin, © colaboradores de OpenStreetMap' }))),
   sat: () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }),
+    maxZoom: 19, crossOrigin: 'anonymous', attribution: 'Imágenes © Esri, Maxar, Earthstar Geographics' }),
 };
-let base;
+let base, baseK = 'osm';
+export const baseActual = () => baseK;
 const estiloDpa = {
   prov: { color: '#454193', weight: 1.6, opacity: 0.9, fill: false },
   can: { color: '#454193', weight: 0.9, opacity: 0.7, fill: false, dashArray: '4 3' },
@@ -24,13 +25,22 @@ export const PAIS = [-81.1, -5.03, -75.18, 1.46]; // Ecuador continental
 export function encuadrar([o, s, e, n], animar = true) {
   const c = document.body.classList, angosta = window.innerWidth < 760;
   const ancho = (cl, id) => (!angosta && c.contains(cl) ? document.getElementById(id).offsetWidth : 0);
-  const op = { paddingTopLeft: [ancho('panel-abierto', 'panelIzq') + 12, animar ? 46 : 12], paddingBottomRight: [ancho('info-abierta', 'panelDer') + 12, 12] };
+  const op = { paddingTopLeft: [ancho('panel-abierto', 'panelIzq') + 12, 46], paddingBottomRight: [ancho('info-abierta', 'panelDer') + 12, 12] };
   if (animar) map.flyToBounds([[s, o], [n, e]], { ...op, duration: 0.6 }); else map.fitBounds([[s, o], [n, e]], { ...op, animate: false });
 }
 
+// las fichas se abren dentro de la parte visible del mapa, sin quedar bajo los paneles
+export function margenFichas() {
+  const c = document.body.classList, angosta = window.innerWidth < 760, P = L.Popup.prototype.options;
+  const lg = document.querySelector('.legend.centro'), ley = lg && window.innerWidth > 1200 && !lg.classList.contains('min') ? lg.offsetWidth + 10 : 0; // tampoco bajo la leyenda
+  P.autoPanPaddingTopLeft = L.point(!angosta && c.contains('panel-abierto') ? document.getElementById('panelIzq').offsetWidth + 60 : 10, angosta ? 64 : 50);
+  P.autoPanPaddingBottomRight = L.point(!angosta && c.contains('info-abierta') ? document.getElementById('panelDer').offsetWidth + 14 + ley : 10, 14);
+}
+
 export function iniciarMapa() {
-  map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 5 }).setView([-1.6, -78.6], 7);
+  map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 5, zoomSnap: 0.25, wheelPxPerZoomLevel: 90 }).setView([-1.6, -78.6], 7);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  map.on('popupopen', (e) => e.popup._source?.closeTooltip?.()); // el nombre flotante no tapa la ficha
   L.control.zoom({ position: 'topleft', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(map);
   L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
   const norte = L.control({ position: 'topleft' });
@@ -53,6 +63,7 @@ export function iniciarMapa() {
 
 export function cambiarBase(k) {
   if (base) map.removeLayer(base);
+  baseK = k;
   base = BASES[k]().addTo(map);
   // sobre el satélite y el mapa oscuro los límites van en morado claro
   const osc = k !== 'osm';
@@ -62,7 +73,7 @@ export function cambiarBase(k) {
 }
 
 // ---------------- límites DPA ----------------
-let resaltado;
+let resaltado, turno = 0;
 
 export async function iniciarDpa() {
   const [prov, can] = await Promise.all([cargar('provincias'), cargar('cantones')]);
@@ -85,13 +96,16 @@ const toggle = (l, si) => (si ? !map.hasLayer(l) && l.addTo(map) : map.hasLayer(
 
 // resalta el territorio filtrado y acerca el mapa a su extensión
 async function resaltarTerritorio(t) {
+  const yo = ++turno;
   if (resaltado) { map.removeLayer(resaltado); resaltado = null; }
   visibilidadDpa();
-  encuadrar(t ? t.bbox : PAIS);
+  if (!estado.quieto) encuadrar(t ? t.bbox : PAIS); // al cambiar de módulo se conserva la vista que tenía
+
   if (!t) return;
   const fuente = { prov: 'provincias', can: 'cantones', par: 'parroquias' }[t.nivel];
   const campo = { prov: 'DPA_PROVIN', can: 'DPA_CANTON', par: 'DPA_PARROQ' }[t.nivel];
   const gj = await cargar(fuente);
+  if (yo !== turno) return;
   const f = gj.features.find((x) => x.properties[campo] === t.codigo);
   if (f) resaltado = L.geoJSON(f, { pane: 'seleccion', interactive: false, style: { color: '#FFC60A', weight: 3.5, fill: false } }).addTo(map);
 }
@@ -107,9 +121,10 @@ function iniciarLeyenda() {
   lgBody = d.querySelector('.lg-b');
   d.querySelector('.lg-h').onclick = () => {
     d.classList.toggle('min');
-    d.querySelector('button').textContent = d.classList.contains('min') ? '+' : '–';
+    d.querySelector('button').textContent = d.classList.contains('min') ? '+' : '–'; margenFichas();
   };
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  if (window.innerWidth < 760) d.querySelector('.lg-h').click(); // en el celular empieza minimizada
   document.querySelector('.escena').appendChild(d);
   pintarLeyenda();
 }
@@ -123,6 +138,7 @@ function pintarLeyenda() {
   const lim = '<div class="lg-grupo"><h4>Límites</h4><div class="row"><span class="sw" style="border:2px solid #454193;background:#fff"></span>Provincia</div>' +
     '<div class="row"><span class="sw" style="border:1.5px dashed #454193;background:#fff"></span>Cantón</div>' +
     '<div class="row"><span class="sw" style="border:1px dotted #6d68b8;background:#fff"></span>Parroquia</div></div>';
+  setTimeout(margenFichas);
   lgBody.innerHTML = [...entradas.values()].sort((a, b) => a.orden - b.orden).map((e) => `<div class="lg-grupo">${e.html}</div>`).join('') + lim;
 }
 export const filaLeyenda = (color, txt, extra = '') => `<div class="row"><span class="sw" style="background:${color};${extra}"></span>${esc(txt)}</div>`;

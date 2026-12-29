@@ -40,7 +40,7 @@ const enTerr = (p, lat, lon) => (!estado.prov || p.dpa_prov === estado.prov) && 
   && (!estado.par || p.cod_cc === estado.par) && enSeleccion(lat, lon);
 
 export const casillaAlojamientos = (s = '', nombre = 'Alojamientos temporales') => `
-  <label class="chk"><input type="checkbox" id="alojOn${s}"><span class="aloj-ic aloj-mtdh"></span>${nombre} <b class="n" id="nAloj${s}"></b></label>
+  <label class="chk" data-ayuda="aloj"><input type="checkbox" id="alojOn${s}"><span class="aloj-ic aloj-mtdh"></span>${nombre} <b class="n" id="nAloj${s}"></b></label>
   <div class="seg-mini" id="alojModo${s}"><button type="button" data-m="mtdh" class="active">Solo MTDH</button><button type="button" data-m="todos">Todos</button></div>`;
 
 export function conectarAlojamientos(alCambiar, s = '') {
@@ -88,7 +88,7 @@ export function pintarAlojamientos(mostrar = true, s = '') {
       ? L.marker([lat, lon], { icon: iconoMtdh, pane: 'puntos', zIndexOffset: 500 })
       : L.circleMarker([lat, lon], { radius: 4, color: '#fff', weight: 1.2, fillColor: '#8a8fa3', fillOpacity: 0.95, pane: 'puntos', renderer: rend });
     m.bindTooltip(esc(p.nom), { className: 'tt', direction: 'top' });
-    m.bindPopup(() => ficha(p), { maxWidth: 340 });
+    m.bindPopup(() => ficha(p), { maxWidth: 300 });
     return m;
   });
   grupo = L.layerGroup(capas).addTo(map);

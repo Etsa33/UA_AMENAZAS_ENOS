@@ -1,8 +1,8 @@
 // Interfaz general: panel de filtros (botón de tres líneas), módulos, filtros territoriales,
 // panel de indicadores y pie de fuentes desplegable.
-import { estado, emitir, on, cargar, esc, $ } from './nucleo.js';
-import { map, cambiarBase } from './mapa.js';
-import { UA } from './ua.js';
+import { estado, emitir, cargar, esc, $ } from './nucleo.js';
+import { map, cambiarBase, encuadrar, margenFichas, PAIS } from './mapa.js';
+import { tomarSeleccion, ponerSeleccion } from './seleccion.js';
 import { apagarInterruptores, encenderMarcadas } from './capas.js';
 
 let DPA, MODULOS = {};
@@ -10,7 +10,8 @@ let DPA, MODULOS = {};
 export async function iniciarInterfaz(modulos) {
   MODULOS = modulos;
   // ---- paneles ----
-  const ajustar = () => setTimeout(() => map.invalidateSize(), 260);
+  const ajustar = () => { margenFichas(); setTimeout(() => map.invalidateSize(), 260); };
+  window.addEventListener('resize', margenFichas);
   if (window.innerWidth < 760) document.body.classList.remove('panel-abierto', 'info-abierta');
   else if (window.innerWidth < 1100) document.body.classList.remove('info-abierta'); // tableta: solo filtros al inicio
   const angosta = () => window.innerWidth < 760; // en celular, un solo panel abierto a la vez
@@ -24,6 +25,12 @@ export async function iniciarInterfaz(modulos) {
     if (ab && angosta()) { document.body.classList.remove('panel-abierto'); $('btnPanel').setAttribute('aria-expanded', false); }
     ajustar();
   };
+  margenFichas();
+  // en el celular, tocar el mapa cierra el panel abierto
+  $('map').addEventListener('click', (e) => {
+    if (!angosta() || !(document.body.classList.contains('panel-abierto') || document.body.classList.contains('info-abierta'))) return;
+    e.stopPropagation(); document.body.classList.remove('panel-abierto', 'info-abierta'); $('btnPanel').setAttribute('aria-expanded', false);
+  }, true);
   $('btnPie').onclick = () => {
     const ab = $('pie').classList.toggle('abierto');
     $('btnPie').setAttribute('aria-expanded', ab);
@@ -51,20 +58,9 @@ export async function iniciarInterfaz(modulos) {
   $('fCan').onchange = () => fijarTerritorio('can', $('fCan').value);
   $('fPar').onchange = () => fijarTerritorio('par', $('fPar').value);
   $('btnLimpiar').onclick = limpiar;
-  // ---- servicio y modalidad (dependientes), comunes a los tres módulos ----
-  const opciones = (campo, l) => [...new Set(l.map((u) => u[campo]))].sort((a, b) => a.localeCompare(b, 'es')).map((s) => `<option>${esc(s)}</option>`).join('');
-  const fijarServicio = (serv) => {
-    estado.serv = serv; estado.mod = ''; $('fServ').value = serv;
-    $('fMod').innerHTML = '<option value="">Todas</option>' + opciones('mod', UA.filter((u) => !serv || u.servicio === serv));
-  };
-  $('fServ').innerHTML += opciones('servicio', UA);
-  fijarServicio('');
-  $('fServ').onchange = () => { fijarServicio($('fServ').value); emitir('filtros'); };
-  $('fMod').onchange = () => { estado.mod = $('fMod').value; emitir('filtros'); };
-  on('limpiar', () => { fijarServicio(''); fijarTerritorio('prov', ''); });
 
   for (const m of Object.values(MODULOS)) await m.iniciar?.(m.cont);
-  cambiarModulo(estado.modulo, true);
+  await cambiarModulo(estado.modulo, true);
 }
 
 function llenar(sel, filas, todos) {
@@ -83,10 +79,13 @@ export function fijarTerritorio(nivel, codigo) {
     $('fCan').value = codigo;
     llenar($('fPar'), DPA.par.filter((p) => p[2] === codigo), 'Todas'); $('fPar').disabled = !codigo;
   } else { estado.par = codigo; $('fPar').value = codigo; }
+  avisarTerritorio();
+  emitir('filtros');
+}
+function avisarTerritorio() {
   const t = territorioActual();
   $('ambito').innerHTML = t ? `${esc(t.nombre)}<small>${esc(t.ruta)}</small>` : 'Nivel nacional<small>Ecuador</small>';
   emitir('territorio', t);
-  emitir('filtros');
 }
 
 // selecciona un territorio desde el mapa o los listados, actualizando los filtros
@@ -112,21 +111,46 @@ export function territorioActual() {
 }
 export const nombreTerritorio = () => territorioActual()?.nombre || 'Nivel nacional';
 
-function limpiar() { emitir('limpiar'); }
+// quita los filtros del módulo a la vista (los demás módulos conservan los suyos)
+function limpiar() { emitir('limpiar'); fijarTerritorio('prov', ''); }
 
-function cambiarModulo(id, inicial = false) {
+// ---- cada módulo tiene sus propios filtros, su polígono y su acercamiento ----
+const MEM = {};
+function guardarFiltros(id) {
+  const { prov, can, par, serv, mod } = estado;
+  MEM[id] = { prov, can, par, serv, mod, sel: tomarSeleccion(), centro: map.getCenter(), zoom: map.getZoom() };
+}
+function ponerFiltros(id) {
+  const f = MEM[id] || { prov: '', can: '', par: '', serv: '', mod: '', sel: null };
+  map.stop(); map.closePopup();
+  Object.assign(estado, { prov: f.prov, can: f.can, par: f.par, serv: f.serv, mod: f.mod });
+  llenar($('fCan'), DPA.can.filter((c) => c[2] === f.prov), 'Todos'); $('fCan').disabled = !f.prov;
+  llenar($('fPar'), DPA.par.filter((p) => p[2] === f.can), 'Todas'); $('fPar').disabled = !f.can;
+  $('fProv').value = f.prov; $('fCan').value = f.can; $('fPar').value = f.par;
+  ponerSeleccion(f.sel);
+  estado.quieto = true; avisarTerritorio(); estado.quieto = false;
+  if (f.centro) map.setView(f.centro, f.zoom, { animate: false }); else encuadrar(PAIS, false);
+}
+
+async function cambiarModulo(id, inicial = false) {
   const prev = MODULOS[estado.modulo];
-  if (!inicial && prev && prev.id !== id) { apagarInterruptores(prev.cont); prev.salir?.(); }
+  if (!inicial) {
+    if (prev.id === id) return;
+    apagarInterruptores(prev.cont); prev.salir?.(); guardarFiltros(prev.id);
+  }
   estado.modulo = id;
+  if (!inicial) ponerFiltros(id);
+  $('panelIzq').scrollTop = $('panelDer').scrollTop = 0;
   document.body.classList.remove('mod-prev', 'mod-prep', 'mod-resp');
   document.body.classList.add(`mod-${id}`);
   document.querySelectorAll('.mod-btn').forEach((b) => b.classList.toggle('active', b.dataset.mod === id));
   document.querySelectorAll('.tarjetas').forEach((d) => (d.hidden = d.dataset.mod !== id));
   const m = MODULOS[id];
   encenderMarcadas(m.cont);
-  m.entrar?.();
+  const listo = m.entrar?.();
   pintarPie(m);
   emitir('filtros');
+  if (inicial) await listo; // la primera vez se espera a que estén los datos
 }
 
 // ---- pie: fuentes y notas técnicas del módulo activo ----

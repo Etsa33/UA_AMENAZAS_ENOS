@@ -203,4 +203,4 @@ path.crecida-rayado{fill:url(#rayado-crecida)}
 .btn-desc:disabled{opacity:.55;cursor:wait}
 .btn-desc .ext{flex:0 0 auto;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;color:#fff;letter-spacing:.3px}
 .btn-desc .ext.xlsx{background:#1D7044}
-.btn-desc .ext.geojson{background:#454193}
+.btn-desc .ext.png{background:#454193}

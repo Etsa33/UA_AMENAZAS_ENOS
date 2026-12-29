@@ -24,15 +24,14 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 ## 3. Preparación
 
 - **Advertencia INAMHI n.º 95** (28/12/2026 16:00 – 01/01/2027 16:00): capa digital de la advertencia. El nivel crítico (17 cantones, que la capa trae sin nivel, y la isla Puná) y el nivel alto de Sevilla Don Bosco (cantón que falta en la capa) se tomaron del PDF oficial. Punto en polígono: crítico 647 UA, muy alto 4.553, alto 2.806, medio 1.889; en zona de crecida, 4.285.
-- **Estado de atención de las UA:** matriz «UA suspendidas y cerradas» (respuesta al 08/12/2026): 114 unidades CDI y CNH (39 cerradas, 75 suspendidas). De ellas, 98 constan en el corte de noviembre y 16 no. Las demás UA de Desarrollo Infantil Integral se presentan como «sin novedad». Para otros servicios no hay estado reportado.
 
 ## 4. Respuesta
 
 ### 4.0 Afectación territorial: capas visibles al entrar
 
-Se muestra solo la inundación GFM. Los eventos SNGR con 10 o más familias damnificadas, los alojamientos activos, las UA y las UA cerradas (negro) o suspendidas (amarillo) se encienden con su casilla. Al elegir «Última semana», los eventos palpitan.
+Se muestra solo la inundación GFM. Los eventos SNGR con 10 o más familias damnificadas, los alojamientos activos y las UA se encienden con su casilla. Al elegir «Última semana», los eventos palpitan.
 
-- **Alojamientos activos:** tabla «Alojamientos Temporales Abiertos» del SITREP 170 (27/12/2026, 19h30): 44 alojamientos, 781 familias y 2.381 personas. Es la fuente que indica el visor El Niño de Alertas Ecuador. El SITREP no publica coordenadas: 14 se ubicaron con la base de alojamientos calificados de la SNGR (mismo nombre y cantón) y 30 tienen **ubicación referencial**, en el centro poblado de su parroquia o recinto.
+- **Alojamientos activos:** tabla «Alojamientos Temporales Abiertos» del SITREP 172 (29/12/2026, 11h30): 45 alojamientos, 856 familias y 2.580 personas. Es la fuente que indica el visor El Niño de Alertas Ecuador. El SITREP no publica coordenadas: 15 se ubicaron con la base de alojamientos calificados de la SNGR (mismo nombre y cantón) y 30 tienen **ubicación referencial**, en el centro poblado de su parroquia o recinto.
 - **Cifras nacionales y provinciales:** SITREP. **Por cantón y parroquia:** matriz de eventos, que es menos reciente.
 
 ### 4.1 Eventos SNGR (desde el 29/08/2026)
@@ -47,9 +46,9 @@ Fuente: base de eventos peligrosos de la SNGR (Google Sheets), descargada con `0
 6. **Última semana:** siete días hasta la fecha más reciente de la base. El «mayor impacto» ordena por personas afectadas y damnificadas.
 7. No se publican descripciones ni acciones, porque son texto libre que puede contener datos personales.
 
-Resultado al 24/12/2026: 3.167 eventos (2.259 de inundaciones y 908 de movimientos en masa); 2.673 con coordenada validada.
+Resultado al 28/12/2026: 3.350 eventos (2.372 de inundaciones y 978 de movimientos en masa); 2.829 con coordenada validada.
 
-**En el mapa** solo constan los 237 eventos con **10 o más familias damnificadas** (223 inundaciones y 14 movimientos en masa; 208 tienen punto), agrupados por separado según la amenaza. Los totales por cantón y parroquia consideran todos los eventos. No se ofrece la descarga de eventos hasta consultar con la SNGR.
+**En el mapa** solo constan los 268 eventos con **10 o más familias damnificadas** (248 inundaciones y 20 movimientos en masa; 236 tienen punto), agrupados por separado según la amenaza. Los totales por cantón y parroquia consideran todos los eventos. No se ofrece la descarga de eventos hasta consultar con la SNGR.
 
 ### 4.2 Cuerpos de agua en crecida
 
@@ -69,7 +68,7 @@ Brigadas, kits y bono de contingencia por provincia, del 29/08/2026 al 08/12/202
 
 ### 4.5 Inundación observada y El Niño
 
-- **Copernicus GFM** (Sentinel-1): por provincia, la imagen más reciente que evaluó al menos el 1 % de su superficie: 27/12/2026, y 23/12/2026 en Santa Elena. Una UA está «cerca de inundación» si se ubica a menos de 100 m de la mancha (35 UA). **9.121 UA figuran «sin evaluar»**, por lo que 35 es un mínimo. Puede confundir arrozales inundados con inundación.
+- **Copernicus GFM** (Sentinel-1): por provincia, la imagen más reciente que evaluó al menos el 1 % de su superficie: 29/12/2026 en las ocho provincias observadas. Las escenas consecutivas de una misma pasada se toman juntas. Se cuentan las UA con inundación **hasta 200 m** (88 UA, en su entorno) y **hasta 400 m** (220 UA, incluidas las anteriores), distancia en la que podría influir en la **accesibilidad**, es decir, en llegar a la UA. Es distancia en línea recta, no por carretera. **8.987 UA figuran «sin evaluar»**, por lo que ambos totales son mínimos. Hasta el 28/12/2026 se usaba un radio de 100 m. Puede confundir arrozales inundados con inundación.
 - **CAF:** áreas afectadas por El Niño 1972-73, 1982-83 y 1997-98, como referencia histórica.
 
 ## 5. Descargas

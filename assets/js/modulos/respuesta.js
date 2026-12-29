@@ -1,22 +1,23 @@
 // Módulo RESPUESTA: eventos SNGR desde el 29/08/2026 (inundaciones y movimientos en masa, última semana),
-// estado de atención de las UA, acciones del MTDH por provincia (brigadas, kits, bono), alojamientos,
+// acciones del MTDH por provincia (brigadas, kits, bono), alojamientos,
 // inundación observada (GFM), El Niño (CAF) y UA expuestas / no expuestas.
 import { on, estado, cargar, cargando, esc, fmt, $ } from '../nucleo.js';
 import { map } from '../mapa.js';
 import { interruptor, conectarInterruptores, muestraEnos } from '../capas.js';
-import { UA, UA_META, enTerritorio, enServicio, suma } from '../ua.js';
+import { UA, UA_META, enTerritorio, enServicio, suma, fechaGfm, gfm200, gfm400 } from '../ua.js';
 import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ, COLS_ACT } from '../descargas.js';
-import { casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos, pintarEstado } from '../puntos.js';
+import { casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos } from '../puntos.js';
 import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, NOTA_INST } from '../alojamientos.js';
 import { verEv, COL_EV, NOM_EV, cargarEventos, eventosFiltrados, eventosGraves, MIN_FAM, pintarEventos, fFecha } from '../eventos.js';
 import { verAct, cargarActivos, activosFiltrados, pintarActivos } from '../activos.js';
 import { haySeleccion } from '../seleccion.js';
 import { irATerritorio, dpa } from '../interfaz.js';
-import { botonInamhi, COL_ESTADO } from './preparacion.js';
+import { botonInamhi } from './preparacion.js';
+import { filtroServicio, conectarServicio } from '../servicio.js';
+import { descargarMapa } from '../exportar.js';
 import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, NOTA_ALERTA, alertaNacional, kpi, barra, franja } from './comun.js';
 
 const ver = { exp: false, noexp: false }; // UA apagadas al inicio
-const verEstado = { activo: false };
 let SIT = null, ACC = null, EVD = null, VIV = null;
 
 const fila = (n, v, mx, col, attr = '') => `<div class="top-row"${attr}><span class="top-n" title="${esc(n)}">${esc(n)}</span><span class="top-v">${fmt(v)}</span><span class="tr"><span class="fl" style="width:${(100 * v) / (mx || 1)}%;background:${col}"></span></span></div>`;
@@ -24,21 +25,20 @@ const fila = (n, v, mx, col, attr = '') => `<div class="top-row"${attr}><span cl
 export default {
   id: 'resp',
   titulo: 'Respuesta',
-  fuentes: [
+  get fuentes() { return [
     ['Personas y viviendas afectadas', 'SNGR, informe de situación nacional (SITREP) más reciente, tabla «Detalle de afectaciones por provincias».'],
     ['Eventos peligrosos', 'SNGR, matriz de eventos peligrosos en línea (Google Sheets) compartida con el MTDH, eventos desde el 29/08/2026, fecha de la declaratoria de alerta roja nacional (Resolución SNGR-238-2026); depuración de inundaciones y movimientos en masa según los criterios de la DGID–MTDH (Resumen_depuracion_eventos_SNGR).'],
     ['Acciones del MTDH', 'MTDH, datos de riesgos del 29/08/2026 al 08/12/2026: Subsecretaría Territorial (análisis de alertas); kits del registro de entregas y del aplicativo ENOS; ayuda memoria del bono de contingencia.'],
-    ['Estado de atención de las UA', 'MTDH, matriz «UA suspendidas y cerradas» (unidades CDI y CNH afectadas), respuesta al 08/12/2026.'],
     ['Cuerpos de agua en crecida', 'SNGR, base de eventos peligrosos: nombres de ríos, esteros, quebradas y canales citados en la descripción de los eventos de inundación.'],
     ['Viviendas', 'INEC, cartografía censal 2021 (capa viv_p), depurada según el Catálogo de Objetos Censales; susceptibilidad a inundaciones (MAG–CGINA/SGR, 2024) y a movimientos en masa (SNGR, 2011); parroquias 2026 del MDG.'],
     ['Alojamientos activos', 'SNGR, SITREP nacional más reciente, tabla «Alojamientos Temporales Abiertos»; es la fuente que indica el visor El Niño de Alertas Ecuador.'],
     ['Alojamientos calificados', 'SNGR, alojamientos temporales calificados.'],
-    ['Inundación observada', 'Copernicus Emergency Management Service – Global Flood Monitoring (GFM), Sentinel-1: 27/12/2026; Santa Elena, 23/12/2026. Por provincia, la imagen más reciente que evaluó al menos el 1 % de su superficie.'],
+    ['Inundación observada', `Copernicus Emergency Management Service – Global Flood Monitoring (GFM), Sentinel-1: ${fechaGfm()}. Por provincia, la imagen más reciente que evaluó al menos el 1 % de su superficie.`],
     ['El Niño 1972, 1982 y 1997', 'Corporación Andina de Fomento (CAF).'],
     ['Unidades de Atención', 'MTDH – SIIMTDH, corte noviembre 2026; exposición según la matriz UA_NOV26_AMENAZAS.'],
     ['Estado de alerta', 'SNGR, alerta roja a nivel nacional.'],
     FUENTE_DPA, FUENTE_BASE,
-  ],
+  ]; },
   notas: [
     'Las cifras del SITREP y las de la matriz de eventos no coinciden: el SITREP incluye todos los eventos por lluvias y es más reciente; la matriz permite ver cada evento, cantón y parroquia, y aquí solo se toman inundaciones y movimientos en masa. Para reportar totales use el SITREP.',
     'El mapa y la lista de mayor impacto incluyen solo eventos con 10 o más familias damnificadas. Los totales de la matriz por cantón y parroquia consideran todos los eventos, para no omitir personas fallecidas o afectadas en eventos menores.',
@@ -50,42 +50,45 @@ export default {
     'Los cuerpos de agua en crecida se identifican por su nombre en la descripción de los eventos de inundación; no se dispone de la red hídrica completa a nivel nacional para dibujarlos.',
     'Viviendas: puntos de vivienda de la cartografía censal 2021 del INEC, sin lotes vacíos ni equipamientos (templos, escuelas, establecimientos de salud, campos deportivos y similares). Un edificio multifamiliar cuenta como una vivienda y se incluyen viviendas desocupadas, por lo que las cifras son una aproximación. Vivienda expuesta: ubicada en susceptibilidad media o alta a inundaciones, o media, alta o muy alta a movimientos en masa. No se aplica la recurrencia de eventos.',
     'Las acciones del MTDH (brigadas, kits y bono) se reportan por provincia; cada acción conserva su unidad y no se suman entre sí.',
-    'La mancha de inundación GFM es un dato observado por satélite (radar Sentinel-1) para una fecha; puede omitir zonas urbanas o con vegetación densa. No detecta deslizamientos y puede confundir arrozales inundados con inundación. Una UA se considera en zona inundada cuando se ubica a menos de 100 m de esa mancha; «Sin evaluar» indica que el satélite no pudo evaluar su ubicación.',
+    'La mancha de inundación GFM es un dato observado por satélite (radar Sentinel-1) para una fecha; puede omitir zonas urbanas o con vegetación densa. No detecta deslizamientos y puede confundir arrozales inundados con inundación. Se cuentan las UA que tienen esa mancha a 200 m o menos (inundación en su entorno) y a 400 m o menos (podría influir en la accesibilidad, es decir, en llegar a la UA); la distancia es en línea recta, no por carretera. «Sin evaluar» indica que el satélite no pudo evaluar su ubicación.',
     'Las áreas afectadas por El Niño (CAF) son registros históricos de referencia.',
     NOTA_ALERTA, NOTA_SRC,
   ],
   tarjetas: () => `
     <section class="card">
-      <h2><span class="dot"></span>Inundación y referencias</h2>
-      ${interruptor('gfm', 'background:#E0101A;opacity:.85', true)}
-      ${interruptor('enos_caf', muestraEnos())}
+      <h2 data-ayuda="uas"><span class="dot"></span>Unidades de Atención</h2>
+      ${filtroServicio('Resp')}
+      ${casillasPuntos('Resp')}
+      <p class="note">El servicio y la modalidad solo filtran las UA, no los eventos ni los alojamientos.</p>
+    </section>
+    <section class="card">
+      <h2 data-ayuda="capas"><span class="dot"></span>Inundación y referencias</h2>
+      ${interruptor('gfm', 'background:#E0101A;opacity:.85', true, 'gfm')}
+      ${interruptor('enos_caf', muestraEnos(), false, 'enos')}
       ${botonInamhi()}
     </section>
     <section class="card">
-      <h2><span class="dot"></span>Eventos con 10 o más familias damnificadas</h2>
-      <label class="chk switch"><input type="checkbox" id="evOn"> Mostrar eventos en el mapa</label>
-      <label class="chk"><input type="checkbox" id="evI" checked><span class="pt" style="background:${COL_EV.I}"></span>Inundaciones <b class="n" id="nEvI"></b></label>
-      <label class="chk"><input type="checkbox" id="evM" checked><span class="pt" style="background:${COL_EV.M}"></span>Movimientos en masa <b class="n" id="nEvM"></b></label>
+      <h2 data-ayuda="evt"><span class="dot"></span>Eventos con 10 o más familias damnificadas</h2>
+      <label class="chk switch" data-ayuda="evt"><input type="checkbox" id="evOn"> Mostrar eventos en el mapa</label>
+      <label class="chk sub-chk"><input type="checkbox" id="evI" checked><span class="pt" style="background:${COL_EV.I}"></span>Inundaciones <b class="n" id="nEvI"></b></label>
+      <label class="chk sub-chk"><input type="checkbox" id="evM" checked><span class="pt" style="background:${COL_EV.M}"></span>Movimientos en masa <b class="n" id="nEvM"></b></label>
       <div class="seg-mini" id="evPer" style="margin-left:0"><button type="button" data-p="todo" class="active">Todo el período</button><button type="button" data-p="ult">Última semana</button></div>
       <p class="note" id="evNota"></p>
     </section>
     <section class="card">
-      <h2><span class="dot"></span>Alojamientos temporales</h2>
-      <label class="chk"><input type="checkbox" id="actOn"><span class="act mini"></span>Alojamientos activos <b class="n" id="nAct"></b></label>
+      <h2 data-ayuda="aloj"><span class="dot"></span>Alojamientos temporales</h2>
+      <label class="chk" data-ayuda="act"><input type="checkbox" id="actOn"><span class="act mini"></span>Alojamientos activos <b class="n" id="nAct"></b></label>
       <p class="note" id="actNota"></p>
       ${casillaAlojamientos('Resp', 'Alojamientos calificados')}
-    </section>
-    <section class="card">
-      <h2><span class="dot"></span>Unidades de Atención</h2>
-      <label class="chk"><input type="checkbox" id="estOn"><span class="pt" style="background:${COL_ESTADO.Cerrada}"></span>UA cerradas y suspendidas <b class="n" id="nEst"></b></label>
-      ${casillasPuntos('Resp')}
     </section>
     ${tarjetaDescargas([
       { id: 'dRespUA', txt: 'Unidades de Atención', tipo: 'xlsx' },
       { id: 'dRespAloj', txt: 'Alojamientos temporales', tipo: 'xlsx' },
+      { id: 'dRespMapa', txt: 'Mapa con los filtros actuales', tipo: 'png' },
     ], 'El Excel de alojamientos trae dos pestañas: activos y calificados.')}`,
   async iniciar(cont) {
     conectarInterruptores(cont);
+    conectarServicio('resp', 'Resp');
     conectarPuntos('Resp', ver, () => this.actualizar());
     conectarAlojamientos(() => this.actualizar(), 'Resp');
     const upd = () => this.actualizar();
@@ -93,7 +96,6 @@ export default {
     $('evOn').onchange = (e) => { verEv.activo = e.target.checked; upd(); };
     $('evI').onchange = (e) => { verEv.I = e.target.checked; upd(); };
     $('evM').onchange = (e) => { verEv.M = e.target.checked; upd(); };
-    $('estOn').onchange = (e) => { verEstado.activo = e.target.checked; upd(); };
     cont.querySelectorAll('#evPer button').forEach((b) => (b.onclick = () => {
       verEv.periodo = b.dataset.p;
       cont.querySelectorAll('#evPer button').forEach((x) => x.classList.toggle('active', x === b));
@@ -101,14 +103,15 @@ export default {
     }));
     on('filtros', () => estado.modulo === 'resp' && this.actualizar());
     on('limpiar', () => {
+      if (estado.modulo !== 'resp') return;
       verEv.I = verEv.M = true; verEv.periodo = 'todo';
       $('evI').checked = $('evM').checked = true;
       cont.querySelectorAll('#evPer button').forEach((x) => x.classList.toggle('active', x.dataset.p === 'todo'));
-      if (estado.modulo === 'resp') this.actualizar();
     });
     conectarDescargas({
-      dRespUA: () => descargarExcel({ base: 'UA_respuesta', titulo: 'Unidades de Atención: estado de atención, exposición e inundación observada', criterios: [['Servicio', estado.serv || 'Todos'], ['Modalidad', estado.mod || 'Todas'], ['Corte de UA', UA_META.corte], ['Estado de atención', 'Reportado al 08/12/2026 (CDI y CNH)']], fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: this.l }] }),
+      dRespUA: () => descargarExcel({ base: 'UA_respuesta', titulo: 'Unidades de Atención: exposición e inundación observada', criterios: [['Servicio', estado.serv || 'Todos'], ['Modalidad', estado.mod || 'Todas'], ['Corte de UA', UA_META.corte]], fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: this.l }] }),
       dRespAloj: async () => { const A = await cargarActivos(); return descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales: activos y calificados', criterios: [['Activos', `SNGR, SITREP ${A.sitrep}, ${fFecha(A.fecha)}, ${A.hora}`], ['Calificados', 'SNGR, alojamientos temporales calificados (todos los del territorio)'], ['Institución a la que pertenece', NOTA_INST], ['Ubicación de los activos', 'Referencial: el SITREP no publica coordenadas y el punto está en el centro poblado de la parroquia']], fuentes: this.fuentes, hojas: [{ nombre: 'Activos', columnas: COLS_ACT, filas: activosFiltrados() }, { nombre: 'Calificados', columnas: COLS_ALOJ, filas: await alojamientosFiltrados('Resp', true) }] }); },
+      dRespMapa: () => descargarMapa({ base: 'mapa_afectacion_territorial', titulo: 'Afectación territorial', fuente: `SNGR (SITREP ${SIT.n}, matriz de eventos y alojamientos temporales); Copernicus GFM, ${fechaGfm()}; CAF (El Niño 1972, 1982 y 1997); MTDH – SIIMTDH (Unidades de Atención, ${UA_META.corte.toLowerCase()})`, filtros: [estado.serv, estado.mod].filter(Boolean).join(' · ') }),
     });
   },
   async entrar() {
@@ -120,14 +123,12 @@ export default {
     $('actNota').innerHTML = `SNGR, SITREP ${esc(A.sitrep)} (${esc(fFecha(A.fecha))}). Ícono blanco: ubicación referencial en la parroquia (${A.alojamientos.filter((a) => !a.ubic.startsWith('Confirmada')).length} de ${A.alojamientos.length}).`;
     if (estado.modulo === 'resp') this.actualizar();
   },
-  salir() { pintarPuntos([], ver); pintarEventos([], false); pintarEstado([], false); pintarActivos(false); pintarAlojamientos(false, 'Resp'); },
+  salir() { pintarPuntos([], ver); pintarEventos([], false); pintarActivos(false); pintarAlojamientos(false, 'Resp'); },
   actualizar() {
-    const l = UA.filter((u) => enServicio(u) && enTerritorio(u)), af = l.filter((u) => u.estado_ua === 'Cerrada' || u.estado_ua === 'Suspendida');
+    const l = UA.filter((u) => enServicio(u) && enTerritorio(u));
     this.l = l;
     contarPuntos('Resp', l);
     pintarPuntos(l, ver);
-    pintarEstado(af, verEstado.activo);
-    $('nEst').textContent = fmt(af.length);
     this.aloj = pintarAlojamientos(true, 'Resp');
     pintarActivos();
     $('nAct').textContent = fmt(activosFiltrados().length);
@@ -173,8 +174,7 @@ export default {
   info(l, ev) {
     const s = (k) => ev.reduce((t, e) => t + (e[k] || 0), 0);
     const act = activosFiltrados();
-    const gfm = l.filter((u) => u.gfm_inund === 'Sí');
-    const est = (k) => l.filter((u) => u.estado_ua === k).length;
+    const gfm = l.filter(gfm200), acceso = l.filter(gfm400);
     // territorios con más eventos (nivel siguiente al filtro)
     const D = dpa(), nk = estado.can ? 'par' : estado.prov ? 'can' : 'prov', lon = { prov: 2, can: 4, par: 6 }[nk];
     const nombres = Object.fromEntries(D[nk].map((r) => [r[0], r[1]]));
@@ -202,13 +202,23 @@ export default {
     const src = of ? `SITREP ${SIT.n}` : 'matriz SNGR';
     franja([[fmt(of ? so('eventos') : ev.length), `${of ? 'Eventos por lluvias' : 'Eventos'} (${src})`, 'alerta'], [fmt(of ? so('afectadas') : s('af')), `Personas afectadas (${src})`, 'gente'],
       [fmt(of ? so('damnificadas') : s('dm')), `Personas damnificadas (${src})`, 'gente'], [fmt(of ? so('fallecidas') : s('fa')), `Personas fallecidas (${src})`, 'gente'],
-      [fmt(activosFiltrados().length), 'Alojamientos activos', 'casa'], [fmt(est('Cerrada') + est('Suspendida')), 'UA cerradas y suspendidas', 'casa'], [fmt(gfm.length), 'UA cerca de inundación (GFM)', 'agua']]);
+      [fmt(activosFiltrados().length), 'Alojamientos activos', 'casa'], [fmt(gfm.length), 'UA hasta 200 m de inundación (GFM)', 'agua'], [fmt(acceso.length), 'UA hasta 400 m (accesibilidad)', 'agua']]);
     $('infoModulo').innerHTML = `${alertaNacional()}
       ${SIT && !estado.can && !estado.par ? `<section class="card">
         <h2><span class="dot"></span>Cifras oficiales: SITREP ${esc(SIT.n)}</h2>
         <div class="kpis">${kpi(fmt(so('fallecidas')), 'Personas fallecidas')}${kpi(fmt(so('heridas')), 'Personas heridas', 'k2')}${kpi(fmt(so('viviendas_afectadas')), 'Viviendas afectadas', 'k3')}${kpi(fmt(so('viviendas_destruidas')), 'Viviendas destruidas', 'k4')}</div>
         <p class="note">SNGR, del 29/08/2026 al ${esc(fFecha(SIT.fecha))}, ${esc(SIT.hora)}. Todos los eventos por lluvias.</p>
       </section>` : ''}
+      <section class="card">
+        <h2><span class="dot"></span>UA cerca de inundación por satélite</h2>
+        ${estado.serv || estado.mod ? `<p class="note" style="margin-bottom:6px">${esc([estado.serv, estado.mod].filter(Boolean).join(' · '))}</p>` : ''}
+        <div class="kpis">
+          ${kpi(fmt(gfm.length), 'UA hasta 200 m')}${kpi(fmt(acceso.length), 'UA hasta 400 m (accesibilidad)', 'k2')}
+          ${kpi(fmt(suma(gfm, 'total')), 'Usuarios de UA hasta 200 m', 'k3')}${kpi(fmt(suma(acceso, 'total')), 'Usuarios de UA hasta 400 m', 'k2')}
+        </div>
+        <p class="note"><b>Accesibilidad:</b> a 400 m o menos, la inundación podría dificultar la llegada a la UA. Este total incluye las de 200 m.</p>
+        <p class="note" style="margin-top:6px">GFM, ${esc(fechaGfm())}. Son cifras mínimas: el satélite no pudo evaluar <b>${fmt(l.filter((u) => u.gfm_inund === 'Sin evaluar').length)}</b> de ${fmt(l.length)} UA.</p>
+      </section>
       <section class="card">
         <h2><span class="dot"></span>Alojamientos activos</h2>
         <div class="kpis">${kpi(fmt(act.length), 'Alojamientos activos')}${kpi(fmt(act.reduce((t, a) => t + a.fam, 0)), 'Familias alojadas', 'k2')}${kpi(fmt(act.reduce((t, a) => t + a.per, 0)), 'Personas alojadas', 'k3')}</div>
@@ -234,19 +244,6 @@ export default {
       ${this.cuerpos(ev)}
       ${this.viviendas()}
       ${acc}
-      <section class="card">
-        <h2><span class="dot"></span>Unidades de Atención</h2>
-        ${estado.serv || estado.mod ? `<p class="note" style="margin-bottom:6px">${esc([estado.serv, estado.mod].filter(Boolean).join(' · '))}</p>` : ''}
-        ${barra('Cerradas', est('Cerrada'), l.length, COL_ESTADO.Cerrada)}
-        ${barra('Suspendidas', est('Suspendida'), l.length, COL_ESTADO.Suspendida)}
-        <p class="note">Estado reportado al 08/12/2026 (CDI y CNH).</p>
-        <div class="kpis" style="margin-top:8px">
-          ${kpi(fmt(gfm.length), 'UA a menos de 100 m de inundación detectada (GFM)')}
-          ${kpi(fmt(gfm.filter((u) => u.expuesta).length), 'UA expuestas en zona inundada', 'k2')}
-          ${kpi(fmt(suma(gfm, 'total')), 'Usuarios en UA en zona inundada', 'k3')}
-        </div>
-        <p class="note">GFM: 27/12/2026; Santa Elena, 23/12/2026. UA que el satélite no pudo evaluar: <b>${fmt(l.filter((u) => u.gfm_inund === 'Sin evaluar').length)}</b> de ${fmt(l.length)}.</p>
-      </section>
       ${this.aloj && this.aloj.total !== undefined ? `<section class="card">
         <h2><span class="dot"></span>Alojamientos calificados</h2>
         <div class="kpis">${kpi(fmt(this.aloj.total), 'Alojamientos visibles')}${kpi(fmt(this.aloj.mtdh), 'Vinculados al MTDH', 'k2')}${kpi(fmt(this.aloj.capPers), 'Capacidad (personas)', 'k3')}</div>

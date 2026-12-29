@@ -7,6 +7,7 @@ import { cargarUA } from './ua.js';
 import { iniciarSeleccion } from './seleccion.js';
 import { iniciarSubmodulos } from './submodulos.js';
 import { iniciarTerritorio } from './territorio.js';
+import { iniciarAyuda } from './ayuda.js';
 import prevencion from './modulos/prevencion.js';
 import preparacion from './modulos/preparacion.js';
 import respuesta from './modulos/respuesta.js';
@@ -18,8 +19,9 @@ import respuesta from './modulos/respuesta.js';
     iniciarSeleccion();
     await Promise.all([iniciarDpa(), cargarUA()]);
     iniciarSubmodulos();
-    await iniciarInterfaz({ prev: prevencion, prep: preparacion, resp: respuesta });
+    await iniciarInterfaz({ resp: respuesta, prep: preparacion, prev: prevencion });
     iniciarTerritorio();
+    iniciarAyuda();
   } catch (e) {
     console.error(e);
     document.getElementById('loadingTxt').textContent = `No se pudieron cargar los datos: ${e.message}`;

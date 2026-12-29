@@ -1,4 +1,4 @@
-# Geoportal MTDH · Prevención, preparación y respuesta ante el Fenómeno de El Niño
+# Geoportal MTDH · Respuesta, preparación y prevención ante el Fenómeno de El Niño
 
 Ministerio de Trabajo y Desarrollo Humano (MTDH) · Subsecretaría de Gestión de Datos y Estudios · Dirección de Gestión de Información y Datos (DGID).
 
@@ -8,11 +8,11 @@ Geoportal estático (HTML, CSS y JavaScript, sin servidor de aplicaciones) para 
 
 | Módulo | Contenido |
 |---|---|
-| **Prevención** | UA de noviembre 2026: exposición a inundaciones y movimientos en masa (radio de 200 m), lluvia pronosticada y prioridad de alerta; UA agrupadas, filtro por servicio y por clic en el mapa; coropletas por provincia, cantón y parroquia; alojamientos calificados. |
-| **Preparación** | Advertencia meteorológica INAMHI n.º 95 (capa digital; nivel crítico según el PDF oficial); UA por nivel; estado de atención de las UA (CDI y CNH) al 08/12/2026. |
 | **Respuesta** | **Afectación territorial** (inundación GFM, eventos SNGR con 10 o más familias damnificadas, alojamientos activos, UA y cifras del SITREP) y cinco módulos: Capacidad institucional, Asistencia humanitaria entregada, Disponibilidad de bienes, Movilización y distribución, Brechas y alertas estratégicas. |
+| **Preparación** | Advertencia meteorológica INAMHI n.º 95 (capa digital; nivel crítico según el PDF oficial); UA por nivel, servicio y modalidad. |
+| **Prevención** | UA de noviembre 2026: exposición a inundaciones y movimientos en masa (radio de 200 m), lluvia pronosticada y prioridad de alerta; UA agrupadas, filtro por servicio y por clic en el mapa; coropletas por provincia, cantón y parroquia; alojamientos calificados. |
 
-Todos los módulos tienen filtros territoriales dependientes (provincia → cantón → parroquia), leyenda, notas técnicas y fuentes al pie, y descargas en Excel (con coordenadas) que respetan los filtros activos.
+Todos los módulos tienen filtros territoriales dependientes (provincia → cantón → parroquia), leyenda, notas técnicas y fuentes al pie, y descargas en Excel (con coordenadas) y del mapa como imagen (PNG). Cada módulo y submódulo conserva sus propios filtros. Al pasar el mouse por los títulos y las opciones de la columna izquierda aparece su explicación; en el celular, al tocar la «i» (`assets/js/ayuda.js`). Los ajustes para laptop y celular están en `assets/css/adaptable.css`.
 
 ## Estructura
 
@@ -56,4 +56,4 @@ No se publican datos personales: se excluyen los nombres y teléfonos de respons
 
 ## Fuentes
 
-MTDH (SIIMTDH, corte noviembre 2026; matriz UA_NOV26_AMENAZAS; matriz de UA suspendidas y cerradas; datos de riesgos al 08/12/2026) · SNGR (SITREP 170; matriz de eventos peligrosos; alojamientos temporales; susceptibilidad a movimientos en masa 2011) · MAGAP e IEE 2015 y MAG–CGINA/SGR 2024 (inundaciones) · INAMHI (advertencia n.º 95; pronóstico de lluvia) · Copernicus EMS – GFM · CAF · INEC (cartografía censal 2021) · MDG (Organización Territorial del Estado, 17/07/2026).
+MTDH (SIIMTDH, corte noviembre 2026; matriz UA_NOV26_AMENAZAS; datos de riesgos al 08/12/2026) · SNGR (SITREP 172; matriz de eventos peligrosos; alojamientos temporales; susceptibilidad a movimientos en masa 2011) · MAGAP e IEE 2015 y MAG–CGINA/SGR 2024 (inundaciones) · INAMHI (advertencia n.º 95; pronóstico de lluvia) · Copernicus EMS – GFM · CAF · INEC (cartografía censal 2021) · MDG (Organización Territorial del Estado, 17/07/2026).

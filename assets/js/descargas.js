@@ -5,7 +5,7 @@ import { esc, $, cargando } from './nucleo.js';
 import { nombreTerritorio, territorioActual } from './interfaz.js';
 import { haySeleccion } from './seleccion.js';
 import { institucion } from './alojamientos.js';
-import { UA_META } from './ua.js';
+import { UA_META, fechaGfm } from './ua.js';
 
 const MORADO = 'FF454193';
 const hoy = () => new Date().toLocaleString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -56,7 +56,7 @@ export async function descargarExcel({ base, titulo, hojas, criterios = [], fuen
     // hojas de datos
     hojas.forEach((h) => {
       const ws = wb.addWorksheet(h.nombre.slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] });
-      ws.columns = h.columnas.map(([, et, an]) => ({ header: et, width: an || Math.min(40, Math.max(10, et.length + 2)) }));
+      ws.columns = h.columnas.map(([, e, an]) => [typeof e === 'function' ? e() : e, an]).map(([et, an]) => ({ header: et, width: an || Math.min(40, Math.max(10, et.length + 2)) }));
       h.filas.forEach((f) => ws.addRow(h.columnas.map(([k]) => {
         const v = typeof k === 'function' ? k(f) : f[k];
         return v == null || v === '-' ? '' : v;
@@ -73,12 +73,12 @@ export async function descargarExcel({ base, titulo, hojas, criterios = [], fuen
   } finally { cargando(false); }
 }
 
-// tarjeta de descargas: items = [{ id, txt, tipo: 'xlsx' | 'geojson' }]
+// tarjeta de descargas: items = [{ id, txt, tipo: 'xlsx' | 'png' }]
 export const tarjetaDescargas = (items, nota = '') => `
   <section class="card">
-    <h2><span class="dot"></span>Descargas</h2>
-    <div class="descargas">${items.map((i) => `<button type="button" class="btn-desc" id="${i.id}"><span class="ext ${i.tipo}">${i.tipo === 'xlsx' ? 'XLSX' : 'GeoJSON'}</span>${esc(i.txt)}</button>`).join('')}</div>
-    <p class="note">Las descargas respetan el territorio, la selección por polígono y los filtros activos del módulo. ${nota}</p>
+    <h2 data-ayuda="desc"><span class="dot"></span>Descargas</h2>
+    <div class="descargas">${items.map((i) => `<button type="button" class="btn-desc" id="${i.id}"><span class="ext ${i.tipo}">${i.tipo.toUpperCase()}</span>${esc(i.txt)}</button>`).join('')}</div>
+    <p class="note">El Excel respeta los filtros de esta pestaña. El mapa se descarga como imagen, tal como lo ve. ${nota}</p>
   </section>`;
 
 export function conectarDescargas(acciones) {
@@ -105,7 +105,7 @@ export const COLS_UA = [
   ['ppt_feb', 'Precipitación pronosticada febrero 2027 (mm)', 15], ['niv_feb', 'Nivel de precipitación febrero', 13],
   ['prioridad', 'Prioridad de alerta', 13],
   ['adv_nivel', 'Nivel de advertencia INAMHI', 16], ['adv_crecida', 'En zona de crecida (INAMHI)', 13],
-  ['gfm_inund', 'A menos de 100 m de inundación (GFM 27/12/2026; Santa Elena, 23/12)', 14], ['estado_ua', 'Estado de atención (08/12/2026)', 15], ['atencion_ua', 'Detalle de atención', 18],
+  ['gfm_inund', () => `Inundación por satélite cerca de la UA (GFM, ${fechaGfm()}); de 200 a 400 m puede afectar el acceso`, 22],
   ['x', 'X (UTM 17S)', 12], ['y', 'Y (UTM 17S)', 12], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11], [() => UA_META.corte, 'Corte', 15],
 ];
 

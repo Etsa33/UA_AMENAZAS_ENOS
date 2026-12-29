@@ -12,6 +12,9 @@ import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamie
 import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ } from '../descargas.js';
 
 import { haySeleccion } from '../seleccion.js';
+import { filtroServicio, conectarServicio } from '../servicio.js';
+import { ayuda } from '../ayuda.js';
+import { descargarMapa } from '../exportar.js';
 
 const filtro = { prio: '' };
 const PRIO = [['Muy alta', '#99150f'], ['Alta', '#e0503c'], ['Vigilancia', '#f2a93b'], ['Acceso', '#6f88ad']];
@@ -46,43 +49,46 @@ export default {
   ],
   tarjetas: () => `
     <section class="card">
-      <h2><span class="dot"></span>Prioridad de alerta</h2>
+      <h2 data-ayuda="uas"><span class="dot"></span>Unidades de Atención</h2>
+      ${filtroServicio()}
+      <label class="chk" data-ayuda="exp"><input type="checkbox" id="ptExp" checked><span class="pt pt-exp"></span>UA expuestas <b class="n" id="nExp"></b></label>
+      <label class="chk" data-ayuda="noexp"><input type="checkbox" id="ptNoExp"><span class="pt pt-noexp"></span>UA no expuestas <b class="n" id="nNoExp"></b></label>
+      <p class="note">Los círculos con número agrupan UA: haga clic en uno para acercarse, o en un punto para ver la ficha de la UA.</p>
+    </section>
+    <section class="card" data-ayuda="prio">
+      <h2><span class="dot"></span>Prioridad de alerta ${ayuda('prio')}</h2>
       <label>Exposición y lluvia pronosticada<select id="fPrio"><option value="">Todas</option>${PRIO.map((p) => `<option>${p[0]}</option>`).join('')}</select></label>
     </section>
     <section class="card">
-      <h2><span class="dot"></span>Unidades de Atención</h2>
-      <label class="chk"><input type="checkbox" id="ptExp" checked><span class="pt pt-exp"></span>UA expuestas <b class="n" id="nExp"></b></label>
-      <label class="chk"><input type="checkbox" id="ptNoExp"><span class="pt pt-noexp"></span>UA no expuestas <b class="n" id="nNoExp"></b></label>
-      <p class="note">Los círculos con número agrupan UA: haga clic en uno para acercarse, o en un punto para ver la ficha de la UA.</p>
-    </section>
-    <section class="card">
-      <h2><span class="dot"></span>Capas de susceptibilidad</h2>
+      <h2 data-ayuda="susc"><span class="dot"></span>Capas de susceptibilidad</h2>
       <p class="sub">UA expuestas por territorio</p>
-      <label class="chk switch"><input type="checkbox" id="coroOn"> Colorear los territorios</label>
+      <label class="chk switch" data-ayuda="coro"><input type="checkbox" id="coroOn"> Colorear los territorios</label>
       <div class="layer-list" id="coroList">
-        ${Object.entries(INDICADORES).map(([k, d]) => `<button class="layer-opt${k === opciones.ind ? ' active' : ''}" data-ind="${k}"><span class="ramp">${rampa(k)}</span>${esc(d.nombre)}</button>`).join('')}
+        ${Object.entries(INDICADORES).map(([k, d]) => `<button class="layer-opt${k === opciones.ind ? ' active' : ''}" data-ind="${k}" data-ayuda="${k}"><span class="ramp">${rampa(k)}</span><span>${esc(d.nombre)}</span>${ayuda(k)}</button>`).join('')}
       </div>
       <hr class="sep">
       <p class="sub">Zonas de susceptibilidad</p>
-      ${interruptor('susc_inundaciones', muestraSusc('susc_inundaciones'))}
-      ${interruptor('susc_movimientos_masa', muestraSusc('susc_movimientos_masa'))}
+      ${interruptor('susc_inundaciones', muestraSusc('susc_inundaciones'), false, 'inund')}
+      ${interruptor('susc_movimientos_masa', muestraSusc('susc_movimientos_masa'), false, 'movma')}
     </section>
     <section class="card">
-      <h2><span class="dot"></span>Alojamientos temporales</h2>
+      <h2 data-ayuda="aloj"><span class="dot"></span>Alojamientos temporales</h2>
       ${casillaAlojamientos()}
       <p class="note">Rombo morado: alojamiento vinculado al MTDH. Haga clic para ver sus atributos.</p>
     </section>
     <section class="card">
-      <h2><span class="dot"></span>Selección por polígono</h2>
+      <h2 data-ayuda="poli"><span class="dot"></span>Selección por polígono</h2>
       <p class="note">Use las herramientas <b>⬠ polígono</b> o <b>▭ rectángulo</b> del mapa (bajo los botones de zoom) para dibujar un área: los indicadores y los puntos se limitan a las UA dentro de ella. Para quitarla, use <b>✕ Selección</b> o <b>Limpiar filtros</b>.</p>
     </section>
     ${tarjetaDescargas([
       { id: 'dPrevUA', txt: 'Unidades de Atención', tipo: 'xlsx' },
       { id: 'dPrevAloj', txt: 'Alojamientos temporales', tipo: 'xlsx' },
+      { id: 'dPrevMapa', txt: 'Mapa con los filtros actuales', tipo: 'png' },
     ])}`,
 
   iniciar(cont) {
     conectarInterruptores(cont);
+    conectarServicio('prev');
     $('fPrio').onchange = () => { filtro.prio = $('fPrio').value; this.actualizar(); };
     $('coroOn').onchange = () => { opciones.activa = $('coroOn').checked; this.actualizar(); };
     cont.querySelectorAll('.layer-opt').forEach((b) => (b.onclick = () => {
@@ -99,12 +105,10 @@ export default {
     conectarDescargas({
       dPrevUA: () => descargarExcel({ base: 'UA_prevencion', titulo: 'Unidades de Atención y susceptibilidad a inundaciones y movimientos en masa', criterios: [...crit(), ['Corte de UA', UA_META.corte]], fuentes: fu(), notas: no(), hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: this.l }] }),
       dPrevAloj: async () => descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales', criterios: [['Alojamientos', modoAlojamientos()]], fuentes: fu(), hojas: [{ nombre: 'Alojamientos', columnas: COLS_ALOJ, filas: await alojamientosFiltrados() }] }),
+      dPrevMapa: () => descargarMapa({ base: 'mapa_prevencion', titulo: 'Prevención', fuente: `MTDH – SIIMTDH (Unidades de Atención, ${UA_META.corte.toLowerCase()}); MAGAP e IEE, 2015, y MAG – CGINA, 2024 (inundaciones); SNGR, 2011 (movimientos en masa); INAMHI, 2026 (lluvia pronosticada)`, filtros: [estado.serv, estado.mod, filtro.prio && `prioridad ${filtro.prio.toLowerCase()}`].filter(Boolean).join(' · ') }),
     });
     on('filtros', () => estado.modulo === 'prev' && this.actualizar());
-    on('limpiar', () => {
-      filtro.prio = ''; $('fPrio').value = '';
-      if (estado.modulo === 'prev') this.actualizar();
-    });
+    on('limpiar', () => { if (estado.modulo === 'prev') { filtro.prio = ''; $('fPrio').value = ''; } });
   },
   // al cambiar de módulo se ocultan coropleta y puntos; al volver se restauran
   salir() { opciones._activaPrev = opciones.activa; opciones.activa = false; pintarCoropleta([]); pintarPuntos([]); pintarAlojamientos(false); },
