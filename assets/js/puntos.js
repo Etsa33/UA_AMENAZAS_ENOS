@@ -1,4 +1,4 @@
-// Unidades de Atención en el mapa, agrupadas: expuestas y no expuestas (encendidas al inicio en Prevención) y, en Respuesta, cerradas y suspendidas.
+// Unidades de Atención en el mapa, agrupadas: expuestas (encendidas al inicio en Prevención) y no expuestas y, en Respuesta, cerradas y suspendidas.
 // Al hacer clic se muestra el nombre y la ficha de la UA.
 import { esc, fmt } from './nucleo.js';
 import { map, leyenda } from './mapa.js';
@@ -25,12 +25,12 @@ function marcador(u, tipo, texto, pane = 'ua') {
   m.bindPopup(() => ficha(u), { maxWidth: 340 });
   return (u._m[tipo] = m);
 }
-const leyGrupo = (aro = '') => `<div class="row" style="color:#5a6072"><span class="ua-gr mini" style="${aro}"><b>n</b></span>Grupo de UA: el aro indica la proporción</div>`;
+const leyGrupo = (aro = '', txt = 'Grupo de UA: el aro indica la proporción') => `<div class="row" style="color:#5a6072"><span class="ua-gr mini" style="${aro}"><b>n</b></span>${txt}</div>`;
 function pintarGrupo(g, marcas) {
   g.clearLayers();
   if (marcas.length) { g.addLayers(marcas); if (!map.hasLayer(g)) g.addTo(map); } else if (map.hasLayer(g)) map.removeLayer(g);
 }
-export const verPuntos = { exp: true, noexp: true }; // Prevención
+export const verPuntos = { exp: true, noexp: false }; // Prevención: al inicio, solo las expuestas
 let grupo = null, grupoEst = null;
 // hay un grupo abierto en abanico (UA con la misma ubicación)
 export const hayAbanico = () => !!(grupo?._spiderfied || grupoEst?._spiderfied);
@@ -87,7 +87,7 @@ export function pintarPuntos(lista, ver = verPuntos) {
   pintarGrupo(grupo, lista.filter((u) => ver[tipo(u)] && u.lat != null).map((u) => marcador(u, tipo(u), esc(u.nombre))));
   const filas = [ver.exp && '<div class="row"><span class="pt pt-exp"></span>UA expuesta</div>',
     ver.noexp && '<div class="row"><span class="pt pt-noexp"></span>UA no expuesta</div>'].filter(Boolean).join('');
-  leyenda('puntos', filas ? `<h4>Unidades de Atención</h4>${filas}${leyGrupo()}` : null, 40);
+  leyenda('puntos', filas ? `<h4>Unidades de Atención</h4>${filas}${ver.exp && ver.noexp ? leyGrupo() : leyGrupo(`background:${TIPOS[ver.exp ? 'exp' : 'noexp'][0]}`, 'Grupo de UA')}` : null, 40);
 }
 
 // UA cerradas y suspendidas (Respuesta)

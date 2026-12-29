@@ -17,7 +17,7 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 - La capa de inundaciones que se dibuja es la edición 2024 del MAG: puede no coincidir con la categoría de una UA.
 - La capa de movimientos en masa se publica como imagen (celda de 100 m) por su tamaño; la exposición se calculó con el vector original.
 - Unidades de Atención agrupadas en círculos según la cercanía en pantalla; el aro indica la proporción de UA expuestas y no expuestas. Los números cambian con el acercamiento y no corresponden a un territorio.
-- Coropletas (apagadas al inicio): número de UA expuestas por provincia, cantón o parroquia, en cortes por cuantiles.
+- Coropletas (apagadas al inicio): número de UA expuestas por provincia, cantón o parroquia, en tres categorías por cuantiles; en blanco, los territorios sin UA expuestas.
 - Filtro desde el mapa: el clic elige la provincia, el cantón o la parroquia cuyo límite contiene ese punto (geometrías simplificadas del MDG).
 - **Alojamientos vinculados al MTDH:** se identifican por el nombre del alojamiento (CNH, CDI/CIBV, centros gerontológicos, de discapacidad, MIES/MTDH): 77 de 2.852. No se publica su estado operativo, porque no está validado.
 

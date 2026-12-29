@@ -16,7 +16,7 @@ import { haySeleccion } from '../seleccion.js';
 const filtro = { prio: '' };
 const PRIO = [['Muy alta', '#99150f'], ['Alta', '#e0503c'], ['Vigilancia', '#f2a93b'], ['Acceso', '#6f88ad']];
 const porServicio = (u) => enServicio(u) && (!filtro.prio || u.prioridad === filtro.prio);
-const rampa = (k) => CONFIG.capas.coropletas.rampas[k].map((c) => `<i style="background:${c}"></i>`).join('');
+const rampa = (k) => CONFIG.capas.coropletas.rampas[k].slice(1).map((c) => `<i style="background:${c}"></i>`).join('');
 const colS = (k) => CONFIG.capas[k].colores;
 const muestraSusc = (k) => `background:linear-gradient(90deg,${Object.values(colS(k)).join(',')});opacity:.75`;
 
@@ -52,7 +52,7 @@ export default {
     <section class="card">
       <h2><span class="dot"></span>Unidades de Atención</h2>
       <label class="chk"><input type="checkbox" id="ptExp" checked><span class="pt pt-exp"></span>UA expuestas <b class="n" id="nExp"></b></label>
-      <label class="chk"><input type="checkbox" id="ptNoExp" checked><span class="pt pt-noexp"></span>UA no expuestas <b class="n" id="nNoExp"></b></label>
+      <label class="chk"><input type="checkbox" id="ptNoExp"><span class="pt pt-noexp"></span>UA no expuestas <b class="n" id="nNoExp"></b></label>
       <p class="note">Los círculos con número agrupan UA: haga clic en uno para acercarse, o en un punto para ver la ficha de la UA.</p>
     </section>
     <section class="card">

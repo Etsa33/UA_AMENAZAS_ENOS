@@ -27,11 +27,11 @@ export function nivelActual() {
   return { k: 'prov', padre: (r) => /^\d{2}$/.test(r[0]) && r[0] !== '90', sel: '' };
 }
 
-// cortes por cuantiles de los valores > 0 (hasta 4 clases)
+// cortes por cuantiles de los valores > 0 (hasta 3 clases; los territorios sin UA van en blanco)
 function cortes(vals) {
   const v = vals.filter((x) => x > 0).sort((a, b) => a - b);
   if (!v.length) return [];
-  const q = [0.25, 0.5, 0.75, 1].map((p) => v[Math.min(v.length - 1, Math.ceil(p * v.length) - 1)]);
+  const q = [1 / 3, 2 / 3, 1].map((p) => v[Math.min(v.length - 1, Math.ceil(p * v.length) - 1)]);
   return [...new Set(q)];
 }
 
