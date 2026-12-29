@@ -16,7 +16,9 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 - **Prioridad:** muy alta 1.000; alta 2.108; vigilancia 4.155; acceso 1.030. Combina la exposición con la lluvia pronosticada para enero y febrero de 2027 (umbrales de 400 y 650 mm).
 - La capa de inundaciones que se dibuja es la edición 2024 del MAG: puede no coincidir con la categoría de una UA.
 - La capa de movimientos en masa se publica como imagen (celda de 100 m) por su tamaño; la exposición se calculó con el vector original.
-- Coropletas: número de UA expuestas por provincia, cantón o parroquia, en cortes por cuantiles.
+- Unidades de Atención agrupadas en círculos según la cercanía en pantalla; el aro indica la proporción de UA expuestas y no expuestas. Los números cambian con el acercamiento y no corresponden a un territorio.
+- Coropletas (apagadas al inicio): número de UA expuestas por provincia, cantón o parroquia, en cortes por cuantiles.
+- Filtro desde el mapa: el clic elige la provincia, el cantón o la parroquia cuyo límite contiene ese punto (geometrías simplificadas del MDG).
 - **Alojamientos vinculados al MTDH:** se identifican por el nombre del alojamiento (CNH, CDI/CIBV, centros gerontológicos, de discapacidad, MIES/MTDH): 77 de 2.852. No se publica su estado operativo, porque no está validado.
 
 ## 3. Preparación

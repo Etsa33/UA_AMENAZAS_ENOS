@@ -19,6 +19,15 @@ const estiloDpa = {
 };
 const capaDpa = {};
 
+// encuadra una extensión [oeste, sur, este, norte] en la parte del mapa que no tapan los paneles
+export const PAIS = [-81.1, -5.03, -75.18, 1.46]; // Ecuador continental
+export function encuadrar([o, s, e, n], animar = true) {
+  const c = document.body.classList, angosta = window.innerWidth < 760;
+  const ancho = (cl, id) => (!angosta && c.contains(cl) ? document.getElementById(id).offsetWidth : 0);
+  const op = { paddingTopLeft: [ancho('panel-abierto', 'panelIzq') + 12, animar ? 46 : 12], paddingBottomRight: [ancho('info-abierta', 'panelDer') + 12, 12] };
+  if (animar) map.flyToBounds([[s, o], [n, e]], { ...op, duration: 0.6 }); else map.fitBounds([[s, o], [n, e]], { ...op, animate: false });
+}
+
 export function iniciarMapa() {
   map = L.map('map', { zoomControl: false, preferCanvas: true, minZoom: 5 }).setView([-1.6, -78.6], 7);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
@@ -33,10 +42,9 @@ export function iniciarMapa() {
   };
   norte.addTo(map);
   // panes: orden de dibujo
-  [['coropleta', 370], ['etiquetas', 640], ['crecida', 600], ['amenaza', 380], ['respuesta', 390], ['advertencia', 395], ['dpa', 420], ['seleccion', 430], ['puntos', 610], ['activos', 615]]
+  [['coropleta', 370], ['crecida', 600], ['amenaza', 380], ['respuesta', 390], ['advertencia', 395], ['dpa', 420], ['seleccion', 430], ['puntos', 610], ['ua', 612], ['activos', 615]]
     .forEach(([n, z]) => { map.createPane(n); map.getPane(n).style.zIndex = z; });
   map.getPane('dpa').style.pointerEvents = 'none';
-  map.getPane('etiquetas').style.pointerEvents = 'none';
   map.getPane('seleccion').style.pointerEvents = 'none';
   cambiarBase('osm');
   iniciarLeyenda();
@@ -79,9 +87,8 @@ const toggle = (l, si) => (si ? !map.hasLayer(l) && l.addTo(map) : map.hasLayer(
 async function resaltarTerritorio(t) {
   if (resaltado) { map.removeLayer(resaltado); resaltado = null; }
   visibilidadDpa();
-  if (!t) { map.flyTo([-1.6, -78.6], 7, { duration: 0.6 }); return; }
-  const [o, s, e, n] = t.bbox;
-  map.flyToBounds([[s, o], [n, e]], { padding: [30, 30], duration: 0.6 });
+  encuadrar(t ? t.bbox : PAIS);
+  if (!t) return;
   const fuente = { prov: 'provincias', can: 'cantones', par: 'parroquias' }[t.nivel];
   const campo = { prov: 'DPA_PROVIN', can: 'DPA_CANTON', par: 'DPA_PARROQ' }[t.nivel];
   const gj = await cargar(fuente);

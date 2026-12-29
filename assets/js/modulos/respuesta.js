@@ -2,11 +2,11 @@
 // estado de atención de las UA, acciones del MTDH por provincia (brigadas, kits, bono), alojamientos,
 // inundación observada (GFM), El Niño (CAF) y UA expuestas / no expuestas.
 import { on, estado, cargar, cargando, esc, fmt, $ } from '../nucleo.js';
-import { map, leyenda } from '../mapa.js';
+import { map } from '../mapa.js';
 import { interruptor, conectarInterruptores, muestraEnos } from '../capas.js';
-import { UA, UA_META, enTerritorio, suma } from '../ua.js';
+import { UA, UA_META, enTerritorio, enServicio, suma } from '../ua.js';
 import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ, COLS_ACT } from '../descargas.js';
-import { casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos, renderer } from '../puntos.js';
+import { casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos, pintarEstado } from '../puntos.js';
 import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, NOTA_INST } from '../alojamientos.js';
 import { verEv, COL_EV, NOM_EV, cargarEventos, eventosFiltrados, eventosGraves, MIN_FAM, pintarEventos, fFecha } from '../eventos.js';
 import { verAct, cargarActivos, activosFiltrados, pintarActivos } from '../activos.js';
@@ -15,18 +15,9 @@ import { irATerritorio, dpa } from '../interfaz.js';
 import { botonInamhi, COL_ESTADO } from './preparacion.js';
 import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, NOTA_ALERTA, alertaNacional, kpi, barra, franja } from './comun.js';
 
-const ver = { exp: false, noexp: false, fino: true }; // UA apagadas al inicio
+const ver = { exp: false, noexp: false }; // UA apagadas al inicio
 const verEstado = { activo: false };
-let SIT = null, ACC = null, EVD = null, VIV = null, grupoEst = null;
-
-function pintarEstado(l, mostrar = true) {
-  if (grupoEst) { map.removeLayer(grupoEst); grupoEst = null; }
-  if (!mostrar || !verEstado.activo) { leyenda('estado_ua', null); return; }
-  const af = l.filter((u) => u.estado_ua === 'Cerrada' || u.estado_ua === 'Suspendida');
-  grupoEst = L.layerGroup(af.map((u) => L.circleMarker([u.lat, u.lon], { pane: 'puntos', renderer, radius: 6.5, color: u.estado_ua === 'Suspendida' ? '#1F2937' : '#fff', weight: 1.8,
-    fillColor: COL_ESTADO[u.estado_ua], fillOpacity: 0.95 }).bindTooltip(`${esc(u.nombre)} · ${esc(u.estado_ua)}${u.atencion_ua ? ` (${esc(u.atencion_ua)})` : ''}`, { className: 'tt', direction: 'top' }))).addTo(map);
-  leyenda('estado_ua', `<h4>Estado de atención (08/12/2026)</h4>${['Cerrada', 'Suspendida'].map((k) => `<div class="row"><span class="pt" style="background:${COL_ESTADO[k]};border:1.5px solid #fff;box-shadow:0 0 0 1px ${COL_ESTADO[k]}"></span>UA ${k.toLowerCase()}</div>`).join('')}`, 42);
-}
+let SIT = null, ACC = null, EVD = null, VIV = null;
 
 const fila = (n, v, mx, col, attr = '') => `<div class="top-row"${attr}><span class="top-n" title="${esc(n)}">${esc(n)}</span><span class="top-v">${fmt(v)}</span><span class="tr"><span class="fl" style="width:${(100 * v) / (mx || 1)}%;background:${col}"></span></span></div>`;
 
@@ -116,7 +107,7 @@ export default {
       if (estado.modulo === 'resp') this.actualizar();
     });
     conectarDescargas({
-      dRespUA: () => descargarExcel({ base: 'UA_respuesta', titulo: 'Unidades de Atención: estado de atención, exposición e inundación observada', criterios: [['Corte de UA', UA_META.corte], ['Estado de atención', 'Reportado al 08/12/2026 (CDI y CNH)']], fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: UA.filter(enTerritorio) }] }),
+      dRespUA: () => descargarExcel({ base: 'UA_respuesta', titulo: 'Unidades de Atención: estado de atención, exposición e inundación observada', criterios: [['Servicio', estado.serv || 'Todos'], ['Modalidad', estado.mod || 'Todas'], ['Corte de UA', UA_META.corte], ['Estado de atención', 'Reportado al 08/12/2026 (CDI y CNH)']], fuentes: this.fuentes, notas: this.notas, hojas: [{ nombre: 'UA', columnas: COLS_UA, filas: this.l }] }),
       dRespAloj: async () => { const A = await cargarActivos(); return descargarExcel({ base: 'alojamientos_temporales', titulo: 'Alojamientos temporales: activos y calificados', criterios: [['Activos', `SNGR, SITREP ${A.sitrep}, ${fFecha(A.fecha)}, ${A.hora}`], ['Calificados', 'SNGR, alojamientos temporales calificados (todos los del territorio)'], ['Institución a la que pertenece', NOTA_INST], ['Ubicación de los activos', 'Referencial: el SITREP no publica coordenadas y el punto está en el centro poblado de la parroquia']], fuentes: this.fuentes, hojas: [{ nombre: 'Activos', columnas: COLS_ACT, filas: activosFiltrados() }, { nombre: 'Calificados', columnas: COLS_ALOJ, filas: await alojamientosFiltrados('Resp', true) }] }); },
     });
   },
@@ -131,11 +122,12 @@ export default {
   },
   salir() { pintarPuntos([], ver); pintarEventos([], false); pintarEstado([], false); pintarActivos(false); pintarAlojamientos(false, 'Resp'); },
   actualizar() {
-    const l = UA.filter(enTerritorio);
+    const l = UA.filter((u) => enServicio(u) && enTerritorio(u)), af = l.filter((u) => u.estado_ua === 'Cerrada' || u.estado_ua === 'Suspendida');
+    this.l = l;
     contarPuntos('Resp', l);
     pintarPuntos(l, ver);
-    pintarEstado(l);
-    $('nEst').textContent = fmt(l.filter((u) => u.estado_ua === 'Cerrada' || u.estado_ua === 'Suspendida').length);
+    pintarEstado(af, verEstado.activo);
+    $('nEst').textContent = fmt(af.length);
     this.aloj = pintarAlojamientos(true, 'Resp');
     pintarActivos();
     $('nAct').textContent = fmt(activosFiltrados().length);
@@ -244,6 +236,7 @@ export default {
       ${acc}
       <section class="card">
         <h2><span class="dot"></span>Unidades de Atención</h2>
+        ${estado.serv || estado.mod ? `<p class="note" style="margin-bottom:6px">${esc([estado.serv, estado.mod].filter(Boolean).join(' · '))}</p>` : ''}
         ${barra('Cerradas', est('Cerrada'), l.length, COL_ESTADO.Cerrada)}
         ${barra('Suspendidas', est('Suspendida'), l.length, COL_ESTADO.Suspendida)}
         <p class="note">Estado reportado al 08/12/2026 (CDI y CNH).</p>

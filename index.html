@@ -39,6 +39,7 @@
 
 <main class="escena">
   <div id="map"></div>
+  <nav class="ruta" id="ruta" aria-label="Territorio elegido"></nav>
   <!-- tramado inclinado de la zona de crecida (usado por .crecida-rayado) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -56,6 +57,14 @@
       <label>Provincia<select id="fProv"><option value="">Todas</option></select></label>
       <label>Cantón<select id="fCan" disabled><option value="">Todos</option></select></label>
       <label>Parroquia<select id="fPar" disabled><option value="">Todas</option></select></label>
+    </section>
+
+    <!-- común a los tres módulos -->
+    <section class="card">
+      <h2><span class="dot"></span>Servicio y modalidad</h2>
+      <label>Servicio<select id="fServ"><option value="">Todos</option></select></label>
+      <label>Modalidad<select id="fMod"><option value="">Todas</option></select></label>
+      <p class="note solo-resp">En Respuesta, este filtro se aplica a las Unidades de Atención; no cambia los eventos ni los alojamientos.</p>
     </section>
 
     <!-- tarjetas propias de cada módulo (se completan desde assets/js/modulos/) -->

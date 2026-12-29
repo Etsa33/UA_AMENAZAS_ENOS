@@ -2,6 +2,7 @@
 // panel de indicadores y pie de fuentes desplegable.
 import { estado, emitir, on, cargar, esc, $ } from './nucleo.js';
 import { map, cambiarBase } from './mapa.js';
+import { UA } from './ua.js';
 import { apagarInterruptores, encenderMarcadas } from './capas.js';
 
 let DPA, MODULOS = {};
@@ -50,7 +51,17 @@ export async function iniciarInterfaz(modulos) {
   $('fCan').onchange = () => fijarTerritorio('can', $('fCan').value);
   $('fPar').onchange = () => fijarTerritorio('par', $('fPar').value);
   $('btnLimpiar').onclick = limpiar;
-  on('limpiar', () => fijarTerritorio('prov', ''));
+  // ---- servicio y modalidad (dependientes), comunes a los tres módulos ----
+  const opciones = (campo, l) => [...new Set(l.map((u) => u[campo]))].sort((a, b) => a.localeCompare(b, 'es')).map((s) => `<option>${esc(s)}</option>`).join('');
+  const fijarServicio = (serv) => {
+    estado.serv = serv; estado.mod = ''; $('fServ').value = serv;
+    $('fMod').innerHTML = '<option value="">Todas</option>' + opciones('mod', UA.filter((u) => !serv || u.servicio === serv));
+  };
+  $('fServ').innerHTML += opciones('servicio', UA);
+  fijarServicio('');
+  $('fServ').onchange = () => { fijarServicio($('fServ').value); emitir('filtros'); };
+  $('fMod').onchange = () => { estado.mod = $('fMod').value; emitir('filtros'); };
+  on('limpiar', () => { fijarServicio(''); fijarTerritorio('prov', ''); });
 
   for (const m of Object.values(MODULOS)) await m.iniciar?.(m.cont);
   cambiarModulo(estado.modulo, true);
@@ -61,7 +72,7 @@ function llenar(sel, filas, todos) {
   sel.innerHTML = `<option value="">${todos}</option>` + filas.map((r) => `<option value="${r[0]}">${esc(r[1])}</option>`).join('');
 }
 
-function fijarTerritorio(nivel, codigo) {
+export function fijarTerritorio(nivel, codigo) {
   if (nivel === 'prov') {
     estado.prov = codigo; estado.can = ''; estado.par = '';
     $('fProv').value = codigo;
@@ -78,7 +89,7 @@ function fijarTerritorio(nivel, codigo) {
   emitir('filtros');
 }
 
-// selecciona un territorio desde el mapa (clic en la coropleta), actualizando los filtros
+// selecciona un territorio desde el mapa o los listados, actualizando los filtros
 export function irATerritorio(nivel, codigo) {
   if (nivel === 'prov') return fijarTerritorio('prov', codigo);
   const c = nivel === 'can' ? DPA.can.find((r) => r[0] === codigo) : DPA.can.find((r) => r[0] === DPA.par.find((p) => p[0] === codigo)?.[2]);

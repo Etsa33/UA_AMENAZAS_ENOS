@@ -3,7 +3,7 @@
 // (cerrada, suspendida, sin novedad) donde está reportado (Desarrollo Infantil Integral, CDI y CNH).
 import { CONFIG, on, estado, cargar, esc, fmt, $ } from '../nucleo.js';
 import { interruptor, conectarInterruptores, fechaHora, vigencia, categoriasVisibles, capaActiva } from '../capas.js';
-import { UA, UA_META, enTerritorio, suma } from '../ua.js';
+import { UA, UA_META, enTerritorio, enServicio, suma } from '../ua.js';
 import { tarjetaDescargas, conectarDescargas, descargarExcel, COLS_UA, COLS_ALOJ } from '../descargas.js';
 import { casillaAlojamientos, conectarAlojamientos, pintarAlojamientos, alojamientosFiltrados, modoAlojamientos } from '../alojamientos.js';
 import { nuevoVer, casillasPuntos, conectarPuntos, contarPuntos, pintarPuntos } from '../puntos.js';
@@ -11,14 +11,12 @@ import { FUENTE_DPA, FUENTE_BASE, NOTA_SRC, NOTA_ALERTA, alertaNacional, kpi, ba
 
 let ADV = null, FECHA_EST = '08/12/2026';
 const ver = nuevoVer();
-const filtro = { serv: '', mod: '' };
 const c = () => CONFIG.capas.advertencia.colores;
 export const COL_ESTADO = { Cerrada: '#1F2937', Suspendida: '#FFC60A', 'Sin novedad': '#2E9E4F' };
 export const URL_INAMHI = 'https://servicios.inamhi.gob.ec/alertas/';
 export const botonInamhi = () =>
   `<a class="btn-ext" href="${URL_INAMHI}" target="_blank" rel="noopener noreferrer">Ver alertas vigentes del INAMHI ↗</a>`;
 
-const porServicio = (u) => (!filtro.serv || u.servicio === filtro.serv) && (!filtro.mod || u.mod === filtro.mod);
 // UA dentro de los niveles de advertencia marcados (si la capa está apagada, se consideran todos los niveles)
 function enAlerta(u) {
   const cats = capaActiva('advertencia') ? categoriasVisibles('advertencia') : ['Crítico', 'Muy Alto', 'Alto', 'Medio', 'Crecida'];
@@ -55,11 +53,6 @@ export default {
   ],
   tarjetas: () => `
     <section class="card">
-      <h2><span class="dot"></span>Servicio y modalidad</h2>
-      <label>Servicio<select id="fServPrep"><option value="">Todos</option></select></label>
-      <label>Modalidad<select id="fModPrep"><option value="">Todas</option></select></label>
-    </section>
-    <section class="card">
       <h2><span class="dot"></span>Advertencia INAMHI</h2>
       ${interruptor('advertencia', `background:linear-gradient(90deg,${c().Medio} 0 33%,${c().Alto} 33% 66%,${c()['Muy Alto']} 66%);opacity:.75`, true)}
       <p class="note">Marque o desmarque niveles: los totales se calculan con las UA dentro de los niveles marcados.</p>
@@ -82,19 +75,10 @@ export default {
     conectarInterruptores(cont);
     conectarPuntos('Prep', ver, () => this.actualizar());
     conectarAlojamientos(() => this.actualizar(), 'Prep');
-    const servs = [...new Set(UA.map((u) => u.servicio))].sort((a, b) => a.localeCompare(b, 'es'));
-    $('fServPrep').innerHTML += servs.map((s) => `<option>${esc(s)}</option>`).join('');
-    const llenarMod = () => {
-      const mods = [...new Set(UA.filter((u) => !filtro.serv || u.servicio === filtro.serv).map((u) => u.mod))].sort((a, b) => a.localeCompare(b, 'es'));
-      $('fModPrep').innerHTML = '<option value="">Todas</option>' + mods.map((s) => `<option>${esc(s)}</option>`).join('');
-    };
-    llenarMod();
-    $('fServPrep').onchange = () => { filtro.serv = $('fServPrep').value; filtro.mod = ''; llenarMod(); this.actualizar(); };
-    $('fModPrep').onchange = () => { filtro.mod = $('fModPrep').value; this.actualizar(); };
     const crit = () => {
       const cats = capaActiva('advertencia') ? categoriasVisibles('advertencia') : ['Crítico', 'Muy Alto', 'Alto', 'Medio', 'Crecida'];
       const p = ADV.features[0].properties;
-      return [['Servicio', filtro.serv || 'Todos'], ['Modalidad', filtro.mod || 'Todas'], ['Advertencia INAMHI', `n.º ${p.no}, válida del ${fechaHora(p.start)} al ${fechaHora(p.end)}`],
+      return [['Servicio', estado.serv || 'Todos'], ['Modalidad', estado.mod || 'Todas'], ['Advertencia INAMHI', `n.º ${p.no}, válida del ${fechaHora(p.start)} al ${fechaHora(p.end)}`],
         ['Niveles incluidos', cats.join(', ')], ['Corte de UA', UA_META.corte], ['Estado de atención', 'Reportado al 08/12/2026 (CDI y CNH)']];
     };
     conectarDescargas({
@@ -106,12 +90,11 @@ export default {
     $('advVig').innerHTML = `Advertencia n.º <b>${esc(p.no)}</b><br>Válida desde <b>${esc(fechaHora(p.start))}</b> hasta <b>${esc(fechaHora(p.end))}</b>`;
     on('filtros', () => estado.modulo === 'prep' && this.actualizar());
     on('capas', (k) => k === 'advertencia' && estado.modulo === 'prep' && this.actualizar());
-    on('limpiar', () => { filtro.serv = ''; filtro.mod = ''; $('fServPrep').value = ''; llenarMod(); if (estado.modulo === 'prep') this.actualizar(); });
   },
   salir() { pintarPuntos([], ver); pintarAlojamientos(false, 'Prep'); },
   actualizar() {
     if (!ADV) return;
-    const l = UA.filter((u) => porServicio(u) && enTerritorio(u));
+    const l = UA.filter((u) => enServicio(u) && enTerritorio(u));
     const dentro = l.filter(enAlerta);
     this.dentro = dentro;
     contarPuntos('Prep', dentro);
@@ -126,7 +109,7 @@ export default {
     const servs = contar(dentro, 'servicio'), mods = contar(dentro, 'mod').slice(0, 10);
     const mxS = servs[0]?.[1] || 1, mxM = mods[0]?.[1] || 1;
     const conEstado = dentro.filter((u) => u.estado_ua);
-    const mostrarEstado = conEstado.length && (filtro.serv === 'DESARROLLO INFANTIL INTEGRAL' || (filtro.mod && conEstado.length === dentro.length));
+    const mostrarEstado = conEstado.length && (estado.serv === 'DESARROLLO INFANTIL INTEGRAL' || (estado.mod && conEstado.length === dentro.length));
     const fila = (n, v, mx, col) => `<div class="top-row"><span class="top-n" title="${esc(n)}">${esc(n)}</span><span class="top-v">${fmt(v)}</span><span class="tr"><span class="fl" style="width:${(100 * v) / mx}%;background:${col}"></span></span></div>`;
     franja([[fmt(dentro.length), 'UA dentro de la advertencia', 'casa'], [fmt(ex.length), 'De ellas, expuestas', 'alerta'], [fmt(suma(dentro, 'total')), 'Usuarios en esas UA', 'gente'],
       [fmt(nivel('Crítico')), 'UA en nivel crítico', 'lluvia'], [fmt(nivel('Muy Alto')), 'UA en nivel muy alto', 'lluvia'], [fmt(dentro.filter((u) => u.adv_crecida === 'Sí').length), 'UA en zona de crecida', 'agua']]);
@@ -137,7 +120,7 @@ export default {
         Desde ${esc(fechaHora(p.start))} hasta ${esc(fechaHora(p.end))}</p>
         ${p.origen ? '<p class="aviso">Capa provisional, digitalizada del PDF del INAMHI. La zona de crecida es aproximada.</p>' : ''}
       </section>
-      <p class="corte" style="margin:0">Niveles considerados: ${esc(etiquetaNiveles())}${filtro.serv ? ` · ${esc(filtro.serv)}` : ''}${filtro.mod ? ` · ${esc(filtro.mod)}` : ''}</p>
+      <p class="corte" style="margin:0">Niveles considerados: ${esc(etiquetaNiveles())}${estado.serv ? ` · ${esc(estado.serv)}` : ''}${estado.mod ? ` · ${esc(estado.mod)}` : ''}</p>
       ${mostrarEstado ? `<section class="card">
         <h2><span class="dot"></span>Estado de atención</h2>
         ${['Cerrada', 'Suspendida', 'Sin novedad'].map((k) => barra(k === 'Cerrada' ? 'Cerradas' : k === 'Suspendida' ? 'Suspendidas' : 'Sin novedad', conEstado.filter((u) => u.estado_ua === k).length, conEstado.length, COL_ESTADO[k])).join('')}

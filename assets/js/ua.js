@@ -20,4 +20,7 @@ export const enTerritorio = (u) =>
   (!estado.par || u.cod_cc === estado.par) &&
   enSeleccion(u.lat, u.lon); // selección por polígono, si la hay
 
+// servicio y modalidad elegidos
+export const enServicio = (u) => (!estado.serv || u.servicio === estado.serv) && (!estado.mod || u.mod === estado.mod);
+
 export const suma = (lista, campo) => lista.reduce((s, u) => s + (+u[campo] || 0), 0);

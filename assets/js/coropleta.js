@@ -1,9 +1,9 @@
-// Coropletas del número de UA expuestas por provincia, cantón o parroquia, con etiquetas numéricas.
+// Coropletas del número de UA expuestas por provincia, cantón o parroquia (apagadas al inicio; el número se ve al pasar el cursor).
 // Nivel según el filtro: nacional → provincias; provincia → sus cantones; cantón o parroquia → parroquias del cantón.
-// Clic en un territorio: se selecciona en los filtros y el mapa se acerca.
+// El clic para filtrar está en territorio.js.
 import { CONFIG, estado, cargar, esc, fmt } from './nucleo.js';
 import { map, leyenda } from './mapa.js';
-import { dpa, irATerritorio } from './interfaz.js';
+import { dpa } from './interfaz.js';
 
 export const INDICADORES = {
   inund: { nombre: 'Inundaciones', txt: 'UA expuestas a inundaciones', expuesta: (u) => ['Alta', 'Media'].includes(u.susc_inund) },
@@ -17,8 +17,8 @@ const NIVEL = {
   par: { fuente: 'parroquias', campoGeo: 'DPA_PARROQ', campoUA: 'cod_cc', lista: 'par', etiqueta: 'parroquia' },
 };
 
-let capa = null, etiquetas = null, version = 0;
-export const opciones = { activa: true, ind: 'inund' };
+let capa = null, version = 0;
+export const opciones = { activa: false, ind: 'inund' };
 
 // nivel de agregación según los filtros territoriales
 export function nivelActual() {
@@ -39,7 +39,6 @@ function cortes(vals) {
 export async function pintarCoropleta(lista) {
   const yo = ++version;
   if (capa) { map.removeLayer(capa); capa = null; }
-  if (etiquetas) { map.removeLayer(etiquetas); etiquetas = null; }
   if (!opciones.activa) { leyenda('coropleta', null); return; }
   const ind = INDICADORES[opciones.ind], niv = nivelActual(), N = NIVEL[niv.k];
   const gj = await cargar(N.fuente);
@@ -62,17 +61,10 @@ export async function pintarCoropleta(lista) {
     onEachFeature: (f, l) => {
       const c = f.properties[N.campoGeo], r = unidades.find((x) => x[0] === c);
       l.bindTooltip(`<b>${esc(r ? r[1] : c)}</b><br>${esc(ind.txt)}: <b>${fmt(cuenta[c] || 0)}</b>`, { sticky: true, className: 'tt' });
-      l.on('click', () => irATerritorio(niv.k, c));
       l.on('mouseover', () => l.setStyle({ weight: 2.5 }));
       l.on('mouseout', () => capa && capa.resetStyle(l));
     },
   }).addTo(map);
-
-  etiquetas = L.layerGroup(unidades.map((r) => {
-    const [lon, lat] = r[r.length - 1].slice(4, 6), v = cuenta[r[0]] || 0;
-    return L.marker([lat, lon], { pane: 'etiquetas', interactive: false, keyboard: false,
-      icon: L.divIcon({ className: `poly-lbl${r[0] === niv.sel ? ' sel' : ''}`, html: fmt(v), iconSize: [40, 16], iconAnchor: [20, 8] }) });
-  })).addTo(map);
 
   // leyenda
   let lo = 1, filas = '<div class="row"><span class="sw" style="background:#fff"></span>Ninguna</div>';

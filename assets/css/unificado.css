@@ -52,3 +52,18 @@ body.panel-abierto .hamb span:nth-child(2){opacity:1}
 .act.mini{width:14px;height:14px;border-radius:4px}
 /* con siete datos generales, en pantallas medianas se omite el ícono para que las cifras quepan */
 @media (max-width:1200px){.franja{gap:6px}.fr{padding:4px 8px}.fr-ic{display:none}}
+/* UA agrupadas: aro con la proporción de cada tipo */
+.pt-cerrada{background:#1F2937;border:2px solid #fff;box-shadow:0 0 0 1px #1F2937}.pt-suspendida{background:#FFC60A;border:2px solid #1F2937}
+.ua-gr{display:grid;place-items:center;width:100%;height:100%;padding:4px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 1px 6px 2px rgba(0,0,0,.28);box-sizing:border-box}
+.ua-gr b{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#1d2240;font:700 11.5px Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.ua-gr.mini{display:inline-grid;width:19px;height:19px;padding:3px;flex:none;background:conic-gradient(#c026a3 0 65%,#8A84D6 65% 100%);box-shadow:none}
+.ua-gr.mini b{font-size:9px}
+/* territorio elegido en el mapa */
+.ruta{position:absolute;top:12px;width:max-content;z-index:900;left:calc(var(--izq-ef) + (100% - var(--izq-ef) - var(--der-ef)) / 2);transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100% - var(--izq-ef) - var(--der-ef) - 130px);padding:6px 12px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(20,24,60,.2);font-size:12px;line-height:1.3;color:var(--tx-2);transition:left .25s ease}
+.ruta b,.ruta em{color:var(--azul);font-weight:700;font-style:normal}
+.ruta em{opacity:.65}
+.ruta i{font-style:normal;color:#9aa0b0}
+.ruta span{margin-left:4px;padding-left:9px;border-left:1px solid var(--line)}
+.ruta button{border:0;padding:0;background:none;color:var(--azul);font:600 12px Montserrat,sans-serif;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+@media (max-width:760px){.ruta{font-size:11px;padding:5px 9px;max-width:calc(100% - 120px);flex-wrap:wrap}.ruta span{border:0;padding:0;margin:0}}
+.solo-resp{display:none}.mod-resp .solo-resp{display:block}

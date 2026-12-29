@@ -13,7 +13,6 @@ export const vigencia = (p) => {
   const t = (s) => new Date(`${s}-05:00`).getTime(), h = Date.now();
   return h < t(p.start) ? 'Aún no inicia' : h > t(p.end) ? 'VENCIDA' : 'Vigente';
 };
-const tabla = (filas) => `<table>${filas.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
 const col = (clave) => CONFIG.capas[clave].colores;
 const opa = (clave) => CONFIG.capas[clave].opacidad;
 
@@ -71,9 +70,8 @@ export const DEF = {
       l.options.pane = 'crecida';
       l.options.renderer = rendCrecida();
     },
-    popup: (p) => `<div class="pop"><h3>Advertencia n.º ${esc(p.no)} – ${esc(p.year)}</h3>${tabla([
-      ['Nivel', p.level === 'Crecida' ? 'Zona de crecida' : p.level], ['Fenómeno', p.type],
-      ['Válida desde', fechaHora(p.start)], ['Válida hasta', fechaHora(p.end)]])}</div>`,
+    // al pasar el cursor; el clic queda para elegir el territorio
+    tooltip: (p) => `Advertencia n.º ${esc(p.no)}: <b>${p.level === 'Crecida' ? 'zona de crecida' : `nivel ${esc(p.level.toLowerCase())}`}</b><br>${esc(p.type)}<br>Del ${esc(fechaHora(p.start))} al ${esc(fechaHora(p.end))}`,
     leyenda: (gj, cats) => {
       const p = gj.features[0].properties;
       return `<h4>Advertencia INAMHI n.º ${esc(p.no)}</h4>` +
@@ -172,7 +170,6 @@ export async function activar(clave, si) {
         onEachFeature: (f, l) => {
           d.alCrear?.(f, l);
           if (d.tooltip) l.bindTooltip(d.tooltip(f.properties), { sticky: true, className: 'tt' });
-          if (d.popup) l.bindPopup(d.popup(f.properties));
         },
       });
       if (CONFIG.capas[clave].imagenes) {

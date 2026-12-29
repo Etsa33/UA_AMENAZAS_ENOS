@@ -2,6 +2,7 @@
 export const estado = {
   modulo: 'prev',          // prev | prep | resp
   prov: '', can: '', par: '', // códigos DPA (MDG); par = cod_cc de las UA
+  serv: '', mod: '',         // servicio y modalidad de las UA (comunes a los tres módulos)
 };
 
 const oyentes = {};
