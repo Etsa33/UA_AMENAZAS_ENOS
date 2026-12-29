@@ -38,7 +38,7 @@ export default {
   id: 'prep',
   titulo: 'Preparación',
   fuentes: [
-    ['Advertencia meteorológica', 'INAMHI, advertencia n.º 95 (lluvias y tormentas), del 28/12/2026, 16:00, al 01/01/2027, 16:00; digitalizada del PDF oficial. Alertas vigentes: servicios.inamhi.gob.ec/alertas.'],
+    ['Advertencia meteorológica', 'INAMHI, advertencia n.º 95 (lluvias y tormentas), del 28/12/2026, 16:00, al 01/01/2027, 16:00; capa digital, con el nivel crítico según el PDF oficial. Alertas vigentes: servicios.inamhi.gob.ec/alertas.'],
     ['Estado de alerta', 'SNGR, alerta roja a nivel nacional.'],
     ['Unidades de Atención', 'MTDH – SIIMTDH, corte noviembre 2026; exposición según la matriz UA_NOV26_AMENAZAS.'],
     ['Estado de atención de las UA', 'MTDH, matriz «UA suspendidas y cerradas» (unidades CDI y CNH afectadas), respuesta al 08/12/2026.'],
@@ -47,7 +47,7 @@ export default {
   notas: [
     'La advertencia meteorológica es un pronóstico con vigencia definida; los niveles se representan con una transparencia del 30 % para permitir la lectura del mapa base.',
     'La zona de crecida (posible inundación) se representa con contorno celeste y tramado inclinado, sobre las demás capas.',
-    'La ubicación de cada UA en la advertencia se determinó por punto en polígono con la capa digitalizada del PDF de la advertencia n.º 95, provisional hasta que el INAMHI publique la suya: los niveles se leyeron por cantón (Guayaquil, con la isla Puná aparte) y el borde de la zona de crecida es aproximado. Los totales por servicio y modalidad consideran solo las UA dentro de los niveles marcados.',
+    'La ubicación de cada UA en la advertencia se determinó por punto en polígono con la capa digital de la advertencia n.º 95; el nivel crítico (17 cantones y la isla Puná) y el nivel alto de Sevilla Don Bosco se tomaron del PDF oficial, porque no constan en la capa. Los totales por servicio y modalidad consideran solo las UA dentro de los niveles marcados.',
     'El estado de atención solo está reportado para Desarrollo Infantil Integral (CDI y CNH): las unidades que no constan en la matriz de afectadas se presentan como «sin novedad». Para los demás servicios no se muestra estado. De las 114 unidades reportadas, 98 constan en el listado de UA con georreferenciación validada.',
     NOTA_ALERTA, NOTA_SRC,
   ],

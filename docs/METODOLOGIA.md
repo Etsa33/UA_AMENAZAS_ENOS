@@ -23,7 +23,7 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 
 ## 3. Preparación
 
-- **Advertencia INAMHI n.º 95** (28/12/2026 16:00 – 01/01/2027 16:00): digitalizada del PDF oficial y **provisional** hasta que el INAMHI publique su capa. Los niveles se leyeron por cantón y el borde de la zona de crecida es aproximado. Punto en polígono: crítico 656 UA, muy alto 4.543, alto 2.809, medio 1.887; en zona de crecida, 4.627.
+- **Advertencia INAMHI n.º 95** (28/12/2026 16:00 – 01/01/2027 16:00): capa digital de la advertencia. El nivel crítico (17 cantones, que la capa trae sin nivel, y la isla Puná) y el nivel alto de Sevilla Don Bosco (cantón que falta en la capa) se tomaron del PDF oficial. Punto en polígono: crítico 647 UA, muy alto 4.553, alto 2.806, medio 1.889; en zona de crecida, 4.285.
 - **Estado de atención de las UA:** matriz «UA suspendidas y cerradas» (respuesta al 08/12/2026): 114 unidades CDI y CNH (39 cerradas, 75 suspendidas). De ellas, 98 constan en el corte de noviembre y 16 no. Las demás UA de Desarrollo Infantil Integral se presentan como «sin novedad». Para otros servicios no hay estado reportado.
 
 ## 4. Respuesta

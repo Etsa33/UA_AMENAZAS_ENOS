@@ -9,7 +9,7 @@ Geoportal estático (HTML, CSS y JavaScript, sin servidor de aplicaciones) para 
 | Módulo | Contenido |
 |---|---|
 | **Prevención** | UA de noviembre 2026: exposición a inundaciones y movimientos en masa (radio de 200 m), lluvia pronosticada y prioridad de alerta; UA agrupadas, filtro por servicio y por clic en el mapa; coropletas por provincia, cantón y parroquia; alojamientos calificados. |
-| **Preparación** | Advertencia meteorológica INAMHI n.º 95 (digitalizada del PDF, provisional); UA por nivel; estado de atención de las UA (CDI y CNH) al 08/12/2026. |
+| **Preparación** | Advertencia meteorológica INAMHI n.º 95 (capa digital; nivel crítico según el PDF oficial); UA por nivel; estado de atención de las UA (CDI y CNH) al 08/12/2026. |
 | **Respuesta** | **Afectación territorial** (inundación GFM, eventos SNGR con 10 o más familias damnificadas, alojamientos activos, UA y cifras del SITREP) y cinco módulos: Capacidad institucional, Asistencia humanitaria entregada, Disponibilidad de bienes, Movilización y distribución, Brechas y alertas estratégicas. |
 
 Todos los módulos tienen filtros territoriales dependientes (provincia → cantón → parroquia), leyenda, notas técnicas y fuentes al pie, y descargas en Excel (con coordenadas) que respetan los filtros activos.
