@@ -17,7 +17,9 @@ const NIVEL = {
   par: { fuente: 'parroquias', campoGeo: 'DPA_PARROQ', campoUA: 'cod_cc', lista: 'par', etiqueta: 'parroquia' },
 };
 
-let capa = null, version = 0;
+let capa = null, version = 0, conZoom = false;
+// al acercarse la coropleta se aclara para que se vean las calles
+const opZoom = () => { const z = map.getZoom(), op = CONFIG.capas.coropletas.opacidad; return z >= 13 ? Math.min(op, 0.35) : z >= 11 ? Math.min(op, 0.6) : op; };
 export const opciones = { activa: false, ind: 'inund' };
 
 // nivel de agregación según los filtros territoriales
@@ -52,11 +54,12 @@ export async function pintarCoropleta(lista) {
   const color = (x) => (x ? rampa[br.findIndex((b) => x <= b)] : '#ffffff');
   const op = CONFIG.capas.coropletas.opacidad;
 
+  if (!conZoom) { conZoom = true; map.on('zoomend', () => capa && capa.setStyle({ fillOpacity: opZoom() })); }
   capa = L.geoJSON({ type: 'FeatureCollection', features: gj.features.filter((f) => cods.has(f.properties[N.campoGeo])) }, {
     pane: 'coropleta',
     style: (f) => {
       const c = f.properties[N.campoGeo], sel = c === niv.sel;
-      return { color: sel ? '#FFC60A' : '#454193', weight: sel ? 3 : 0.8, opacity: 0.9, fillColor: color(cuenta[c] || 0), fillOpacity: op };
+      return { color: sel ? '#FFC60A' : '#454193', weight: sel ? 3 : 0.8, opacity: 0.9, fillColor: color(cuenta[c] || 0), fillOpacity: opZoom() };
     },
     onEachFeature: (f, l) => {
       const c = f.properties[N.campoGeo], r = unidades.find((x) => x[0] === c);
@@ -69,7 +72,7 @@ export async function pintarCoropleta(lista) {
   // leyenda
   let lo = 1, filas = '<div class="row"><span class="sw" style="background:#fff"></span>Ninguna</div>';
   br.forEach((b, i) => {
-    filas += `<div class="row"><span class="sw" style="background:${rampa[i]};opacity:${Math.max(op, 0.55)}"></span>${lo === b ? fmt(b) : `${fmt(lo)} – ${fmt(b)}`}</div>`;
+    filas += `<div class="row"><span class="sw" style="background:${rampa[i]};opacity:${op}"></span>${lo === b ? fmt(b) : `${fmt(lo)} – ${fmt(b)}`}</div>`;
     lo = b + 1;
   });
   leyenda('coropleta', `<h4>${esc(ind.txt)}<br><span style="font-weight:500;color:#5a6072">N.º por ${N.etiqueta}</span></h4>${filas}`, 10);
