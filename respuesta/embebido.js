@@ -19,7 +19,7 @@ $('map').addEventListener('click', (e) => { // tocar el mapa cierra el panel abi
 
 // las casillas de amenaza y la leyenda se crean cuando terminan de cargar los datos
 const espera = setInterval(() => {
-  const c = { inundaciones: 'inund', movmasa: 'movma', advertencia: 'adv' };
+  const c = { inundaciones: 'sinund', movmasa: 'smovma', advertencia: 'adv' };
   if (!document.querySelector('#capasAmenaza [data-capa]')) return;
   clearInterval(espera); setTimeout(margen, 800);
   document.querySelectorAll('#capasAmenaza [data-capa]').forEach((i) => {

@@ -44,13 +44,14 @@ const satelite = (u, cerca) => (cerca(u) ? 'Detectada' : gfm400(u) ? 'A más de 
 const nivelAlto = (v) => ['Media', 'Alta', 'Muy Alta'].includes(v);
 function ficha(u) {
   const s = (t) => `<tr class="pop-t"><td colspan="2">${t}</td></tr>`;
-  const riesgo = (k, v) => `<tr><td>${k}</td><td${nivelAlto(v) ? ' class="pop-a"' : ''}>${esc(susc(v))}</td></tr>`;
+  const riesgo = (k, v, f) => `<tr><td>${k}</td><td${nivelAlto(v) ? ' class="pop-a"' : ''}>${esc(susc(v))}${f && f !== '-' ? ` <small>(${esc(f.toLowerCase())})</small>` : ''}</td></tr>`;
+  const anios = (n) => (n ? `${n} ${n === 1 ? 'año' : 'años'}` : 'Sin registro');
   const sat = (k, f) => `<tr><td>${k}</td><td${f(u) ? ' class="pop-a"' : ''}>${satelite(u, f)}</td></tr>`;
   const cab = u.cabe_canto && u.cabe_canto !== u.dpa_despar ? u.cabe_canto : '';
   const lluvia = (v) => (v == null ? 'Sin información' : `${fmt(Math.round(v))} mm`);
   return `<div class="pop pop-ua"><h3>${esc(u.nombre)}</h3>
     <p class="pop-s">Código ${esc(u.co_siimdh)} · ${fmt(u.total)} usuarios</p>
-    <p class="pop-ch"><span class="${u.expuesta ? 'si' : ''}">${u.expuesta ? 'Expuesta' : 'No expuesta'}</span>${u.prioridad && u.prioridad !== '-' ? `<span>Prioridad: ${esc(u.prioridad.toLowerCase())}</span>` : ''}</p>
+    <p class="pop-ch"><span class="${u.expuesta ? 'si' : ''}">${u.expuesta ? 'Expuesta' : 'No expuesta'}</span>${u.prior_ref && u.prior_ref !== '-' ? `<span>Prioridad: ${esc(u.prior_ref.toLowerCase())}</span>` : ''}</p>
     <table>
       ${s('Ubicación')}
       ${fila('Provincia', u.dpa_despro)}${fila('Cantón', u.dpa_descan)}${fila('Parroquia', u.dpa_despar)}${fila('Cabecera cantonal', cab)}${fila('Área', u.area)}
@@ -58,13 +59,15 @@ function ficha(u) {
       ${fila('Servicio', u.servicio)}${fila('Modalidad', u.mod)}${fila('Tipo', u.tipo)}${fila('Administración', u.tipo_admin)}${fila('Cooperante', u.cooperante)}
       ${fila('Usuarios', `${fmt(u.hombre)} hombres, ${fmt(u.mujer)} mujeres`)}
       ${s('Riesgo')}
-      ${riesgo('Suscep. inundaciones', u.susc_inund)}${riesgo('Suscep. mov. en masa', u.susc_movma)}
+      ${riesgo('Amenaza inundaciones', u.ame_inu, u.fte_inu)}${fila('Años con inundaciones', anios(u.rec_inu))}
+      ${riesgo('Amenaza mov. en masa', u.ame_mm, u.fte_mm)}${fila('Años con mov. en masa', anios(u.rec_mm))}
+      ${fila('Damnificados o fallecidos en el entorno', u.antec === 'Sí' ? 'Sí, en al menos un año' : 'Sin registro')}
       ${fila('Lluvia ene. 2027', lluvia(u.ppt_ene))}${fila('Lluvia feb. 2027', lluvia(u.ppt_feb))}
       ${fila(`Alerta INAMHI n.º ${UA_META.adv}`, u.adv_nivel && u.adv_nivel !== '-' ? `Nivel ${u.adv_nivel.toLowerCase()}` : 'Fuera de la alerta')}
       ${fila('Zona de crecida', u.adv_crecida)}
       ${sat('Inundación por satélite (hasta 200 m)', gfm200)}${sat('Inundación por satélite, acceso a la UA (hasta 400 m)', gfm400)}
     </table>
-    <p class="pop-n">UA: ${esc(u.corte || UA_META.corte)}. Satélite: imagen del ${esc(fechaGfm())}. Una inundación a 400 m o menos podría dificultar la llegada a la UA. «Sin dato» significa que el satélite no pudo observar ese punto; no descarta inundación.</p></div>`;
+    <p class="pop-n">UA: ${esc(u.corte || UA_META.corte)}. Eventos de la SNGR a 200 m o menos, de 2017 a 2026: describen el entorno; no significa que la UA o sus usuarios hayan sido los afectados. Satélite: imagen del ${esc(fechaGfm())}. Una inundación a 400 m o menos podría dificultar la llegada a la UA. «Sin dato» significa que el satélite no pudo observar ese punto; no descarta inundación.</p></div>`;
 }
 
 // estado de las casillas por módulo (cada módulo tiene las suyas)

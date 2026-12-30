@@ -1,26 +1,37 @@
 // Explicaciones breves de los conceptos: aparecen al pasar el cursor sobre la opción (o al tocar la «i» en el celular).
 // Lo usan el Geoportal y los submódulos de Respuesta (respuesta/embebido.js).
 const PRIO = [['#99150f', 'Muy alta', 'UA expuesta y 650 mm o más'], ['#e0503c', 'Alta', 'UA expuesta y de 400 a menos de 650 mm'],
-  ['#f2a93b', 'Vigilancia', 'UA expuesta y menos de 400 mm'], ['#6f88ad', 'Acceso', 'UA no expuesta y 400 mm o más: revisar sus vías']];
+  ['#f2a93b', 'Vigilancia', 'UA expuesta y menos de 400 mm'], ['#6f88ad', 'Vigilancia por lluvia', 'UA sin amenaza media o superior identificada, pero con 400 mm o más: verificar en sitio la UA y sus vías de acceso']];
 const TXT = {
-  inund: ['Susceptibilidad a inundaciones', `<p>Qué tan propenso es un terreno a inundarse por sus características, como el relieve, el suelo y la cercanía a ríos.</p>
-    <p>Indica <b>dónde</b> podría ocurrir, no <b>cuándo</b>.</p><p class="ay-n">Una UA se cuenta como expuesta si tiene susceptibilidad media o alta a 200 m o menos.</p>`],
-  movma: ['Susceptibilidad a movimientos en masa', `<p>Qué tan propenso es un terreno a deslizamientos, derrumbes o flujos de lodo, por ejemplo por su pendiente y su tipo de suelo y roca.</p>
-    <p>Indica <b>dónde</b> podría ocurrir, no <b>cuándo</b>.</p><p class="ay-n">Una UA se cuenta como expuesta si tiene susceptibilidad media, alta o muy alta a 200 m o menos.</p>`],
-  multi: ['Multiamenaza', `<p>Reúne las dos amenazas: una UA entra aquí si está expuesta a <b>inundaciones</b>, a <b>movimientos en masa</b> o a ambas.</p>
+  inund: ['Amenaza referencial: inundaciones', `<p>UA con categoría media o alta a 200 m o menos, por cualquiera de estas dos fuentes:</p>
+    <p><b>Susceptibilidad</b> oficial del terreno a inundarse (MAG, 2024).</p>
+    <p><b>Recurrencia:</b> años con inundaciones registradas por la SNGR de 2017 a 2026. Un año es media; dos o más, alta.</p>`],
+  movma: ['Amenaza referencial: movimientos en masa', `<p>UA con categoría media, alta o muy alta a 200 m o menos, por cualquiera de estas dos fuentes:</p>
+    <p><b>Susceptibilidad</b> oficial del terreno a deslizamientos, derrumbes o flujos de lodo (SNGR, 2011).</p>
+    <p><b>Recurrencia:</b> años con estos eventos registrados por la SNGR de 2017 a 2026. Un año es media; dos o más, alta.</p>`],
+  sinund: ['Susceptibilidad a inundaciones', `<p>Qué tan propenso es un terreno a inundarse por sus características, como el relieve y el suelo.</p>
+    <p>Indica <b>dónde</b> podría ocurrir, no <b>cuándo</b>.</p><p class="ay-n">No clasifica las áreas pobladas: donde no hay color puede haber inundación.</p>`],
+  smovma: ['Susceptibilidad a movimientos en masa', `<p>Qué tan propenso es un terreno a deslizamientos, derrumbes o flujos de lodo, por ejemplo por su pendiente y su tipo de suelo y roca.</p>
+    <p>Indica <b>dónde</b> podría ocurrir, no <b>cuándo</b>.</p>`],
+  multi: ['Multiamenaza referencial', `<p>Reúne las dos amenazas referenciales: una UA entra aquí si está expuesta a <b>inundaciones</b>, a <b>movimientos en masa</b> o a ambas.</p>
     <p class="ay-n">Cada UA se cuenta una sola vez, aunque tenga las dos.</p>`],
   prio: ['Prioridad según la lluvia', `<p>Cruza la exposición de cada UA con la lluvia acumulada que el INAMHI pronostica para enero y febrero de 2027 (se toma el mes más lluvioso):</p>
     ${PRIO.map(([c, k, t]) => `<p class="ay-f"><i style="background:${c}"></i><span><b>${k}:</b> ${t}</span></p>`).join('')}
     <p class="ay-n">Sirve para ordenar la atención; no es un nivel de alerta oficial.</p>`],
+  refe: ['Amenaza referencial', `<p>Junta dos fuentes, a 200 m o menos de cada UA, y toma la categoría más alta:</p>
+    <p><b>Susceptibilidad:</b> la de las capas oficiales (MAG, 2024, y SNGR, 2011).</p>
+    <p><b>Recurrencia:</b> años con eventos registrados por la SNGR de 2017 a 2026. Un año equivale a media; dos o más, a alta. Nunca baja la categoría oficial.</p>
+    <p class="ay-n"><b>No aplicable:</b> áreas pobladas y otras que la capa de inundaciones no clasifica. No significa que estén libres de inundación.</p>`],
   terr: ['Filtros territoriales', `<p>Elija provincia, cantón y parroquia para ver solo ese territorio. También puede hacer clic en el mapa.</p>
     <p class="ay-n">El filtro vale solo para el mapa que está viendo; los demás conservan los suyos.</p>`],
   uas: ['Unidades de Atención (UA)', `<p>Lugares y servicios donde el MTDH atiende a la población, propios o con cooperantes.</p>
     <p>Aquí puede filtrarlas por servicio y modalidad, y mostrarlas u ocultarlas en el mapa.</p>`],
   serv: ['Servicio', '<p>Tipo de atención que brinda la UA. Al elegir un servicio, la lista de modalidades se ajusta a él.</p>'],
   moda: ['Modalidad', '<p>Forma en que se presta el servicio dentro de cada tipo de atención.</p>'],
-  exp: ['UA expuestas', `<p>UA que tienen, a 200 m o menos, una zona de susceptibilidad media o alta a <b>inundaciones</b>, o media, alta o muy alta a <b>movimientos en masa</b>.</p>
+  exp: ['UA expuestas', `<p>UA con amenaza referencial media o alta de <b>inundaciones</b>, o media, alta o muy alta de <b>movimientos en masa</b>, a 200 m o menos.</p>
+    <p>La amenaza sale de la susceptibilidad oficial o de los eventos registrados de 2017 a 2026: vale la categoría más alta.</p>
     <p class="ay-n">Indica que podría verse afectada, no que ya lo esté.</p>`],
-  noexp: ['UA no expuestas', `<p>UA sin esas zonas de susceptibilidad a 200 m o menos.</p><p class="ay-n">No significa que no tengan riesgo: puede haber zonas sin evaluar u otras amenazas.</p>`],
+  noexp: ['UA no expuestas', `<p>UA sin susceptibilidad media o más, ni eventos registrados, a 200 m o menos.</p><p class="ay-n">No significa que no tengan riesgo: puede haber ciudades sin clasificar, eventos sin reportar u otras amenazas.</p>`],
   gfm: ['Inundación detectada por satélite', `<p>Zonas con agua de inundación que vio el radar del satélite Sentinel-1 (servicio europeo Copernicus GFM) en la fecha indicada. Es lo <b>observado</b>, no un pronóstico.</p>
     <p><b>Hasta 200 m</b> de una UA: inundación en su entorno. <b>Hasta 400 m</b>: podría dificultar el acceso.</p>
     <p class="ay-n">Donde no hay rojo puede haber inundación: el satélite no evalúa bien ciudades ni vegetación densa. También puede confundir arrozales con inundación.</p>`],
@@ -35,7 +46,7 @@ const TXT = {
     <p><b>Solo MTDH:</b> los vinculados al Ministerio, según su nombre. <b>Todos:</b> incluye los demás.</p>`],
   act: ['Alojamientos activos', `<p>Alojamientos <b>abiertos</b>, según el SITREP más reciente de la SNGR.</p><p class="ay-n">Ícono blanco: el SITREP no da la dirección exacta y el punto se ubica en la parroquia.</p>`],
   coro: ['Colorear los territorios', `<p>Pinta cada provincia, cantón o parroquia según cuántas UA expuestas tiene: a color más fuerte, más UA.</p><p class="ay-n">En blanco, los territorios sin UA expuestas.</p>`],
-  susc: ['Capas de susceptibilidad', `<p>Muestran dónde el terreno es más propenso a inundarse o a deslizarse, y cuántas UA hay en esas zonas.</p>`],
+  susc: ['Capas de susceptibilidad', `<p>Muestran dónde el terreno es más propenso a inundarse o a deslizarse, según las capas oficiales. No incluyen los eventos registrados.</p>`],
   poli: ['Selección por polígono', '<p>Dibuje un área en el mapa para ver solo las UA y los totales que están dentro de ella.</p>'],
   desc: ['Descargas', '<p>Baje los datos en Excel, con coordenadas, o el mapa como imagen. Respetan los filtros que haya elegido.</p>'],
   base: ['Mapa base', '<p>Cambia el fondo del mapa: calles (OpenStreetMap), fondo oscuro o imagen de satélite. No cambia los datos.</p>'],

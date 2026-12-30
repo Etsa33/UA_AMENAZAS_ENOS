@@ -85,6 +85,7 @@ Los scripts están en `02_procesamiento\geoportal_unificado` (no se publican). U
 | Para actualizar… | Script | Archivo que cambia |
 |---|---|---|
 | Unidades de Atención y advertencia INAMHI | `01_ua_noviembre.py` | `data/ua.json`, `data/advertencia_inamhi.geojson` |
+| Amenaza referencial y prioridad de las UA (sin tocar advertencia ni GFM) | `08_amenaza_referencial.py` | `data/ua.json` |
 | Eventos SNGR (se descargan solos) | `02_eventos_sngr.py` | `data/eventos_sngr.json` |
 | SITREP y los cinco módulos de respuesta | `03_modulos_respuesta.py` | `data/sitrep.json`, `respuesta/` |
 | Alojamientos activos (después del 03) | `04_alojamientos_activos.py` | `data/alojamientos_activos.json` |

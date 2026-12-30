@@ -10,7 +10,7 @@ Geoportal estático (HTML, CSS y JavaScript, sin servidor de aplicaciones) para 
 |---|---|
 | **Respuesta** | **Afectación territorial** (inundación GFM, eventos SNGR con 10 o más familias damnificadas, alojamientos activos, UA y cifras del SITREP) y cinco módulos: Capacidad institucional, Asistencia humanitaria entregada, Disponibilidad de bienes, Movilización y distribución, Brechas y alertas estratégicas. |
 | **Preparación** | Advertencia meteorológica INAMHI n.º 95 (capa digital; nivel crítico según el PDF oficial); UA por nivel, servicio y modalidad. |
-| **Prevención** | UA de noviembre 2026: exposición a inundaciones y movimientos en masa (radio de 200 m), lluvia pronosticada y prioridad de alerta; UA agrupadas, filtro por servicio y por clic en el mapa; coropletas por provincia, cantón y parroquia; alojamientos calificados. |
+| **Prevención** | UA de noviembre 2026: exposición a inundaciones y movimientos en masa (susceptibilidad oficial y recurrencia de eventos, radio de 200 m), lluvia pronosticada y prioridad de alerta; UA agrupadas, filtro por servicio y por clic en el mapa; coropletas por provincia, cantón y parroquia; alojamientos calificados. |
 
 Todos los módulos tienen filtros territoriales dependientes (provincia → cantón → parroquia), leyenda, notas técnicas y fuentes al pie, y descargas en Excel (con coordenadas) y del mapa como imagen (PNG). Cada módulo y submódulo conserva sus propios filtros. Al pasar el mouse por los títulos y las opciones de la columna izquierda aparece su explicación; en el celular, al tocar la «i» (`assets/js/ayuda.js`). Los ajustes para laptop y celular están en `assets/css/adaptable.css`.
 
@@ -56,4 +56,4 @@ No se publican datos personales: se excluyen los nombres y teléfonos de respons
 
 ## Fuentes
 
-MTDH (SIIMTDH, corte noviembre 2026; matriz UA_NOV26_AMENAZAS; datos de riesgos al 08/12/2026) · SNGR (SITREP 172; matriz de eventos peligrosos; alojamientos temporales; susceptibilidad a movimientos en masa 2011) · MAGAP e IEE 2015 y MAG–CGINA/SGR 2024 (inundaciones) · INAMHI (advertencia n.º 95; pronóstico de lluvia) · Copernicus EMS – GFM · CAF · INEC (cartografía censal 2021) · MDG (Organización Territorial del Estado, 17/07/2026).
+MTDH (SIIMTDH, corte noviembre 2026; matriz UA_NOV26_AMENAZAS_1; datos de riesgos al 08/12/2026) · SNGR (SITREP 173; matriz de eventos peligrosos; alojamientos temporales; susceptibilidad a movimientos en masa 2011) · MAG–CGINA/SGR 2024 (inundaciones) · INAMHI (advertencia n.º 95; pronóstico de lluvia) · Copernicus EMS – GFM · CAF · INEC (cartografía censal 2021) · MDG (Organización Territorial del Estado, 17/07/2026).

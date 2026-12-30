@@ -64,7 +64,7 @@ export async function descargarExcel({ base, titulo, hojas, criterios = [], fuen
       const cab = ws.getRow(1);
       cab.font = { bold: true, color: { argb: 'FFFFFFFF' } };
       cab.alignment = { wrapText: true, vertical: 'middle' };
-      cab.height = 32;
+      cab.height = 48;
       cab.eachCell((x) => (x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MORADO } }));
       if (h.filas.length) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: h.columnas.length } };
     });
@@ -100,10 +100,15 @@ export const COLS_UA = [
   ['servicio', 'Servicio', 30], ['mod', 'Modalidad', 30], ['dir', 'Dirección', 36], ['ref', 'Referencia', 30],
   ['tipo_admin', 'Tipo de administración', 22], ['cooperante', 'Cooperante', 24], ['tipo', 'Tipo de atención', 14], ['area', 'Área (urbana/rural)', 11],
   ['hombre', 'Usuarios hombres', 10], ['mujer', 'Usuarias mujeres', 10], ['total', 'Total de usuarios', 10],
-  ['susc_inund', 'Susceptibilidad a inundaciones', 16], ['susc_movma', 'Susceptibilidad a movimientos en masa', 18], ['multiamena', 'Expuesta (inundaciones o movimientos en masa)', 18],
+  ['susc_inund', 'Susceptibilidad a inundaciones', 16], ['susc_movma', 'Susceptibilidad a movimientos en masa', 18],
+  ['rec_inu', 'Años con inundaciones a 200 m (2017-2026)', 14], ['dam_inu', 'Años con damnificados o fallecidos por inundación, en el entorno de 200 m', 18],
+  ['ame_inu', 'Amenaza referencial: inundaciones', 16], ['fte_inu', 'Fuente de la amenaza: inundaciones', 22],
+  ['rec_mm', 'Años con movimientos en masa a 200 m (2017-2026)', 14], ['dam_mm', 'Años con damnificados o fallecidos por mov. en masa, en el entorno de 200 m', 18],
+  ['ame_mm', 'Amenaza referencial: movimientos en masa', 16], ['fte_mm', 'Fuente de la amenaza: movimientos en masa', 22],
+  ['multi_ref', 'Multiamenaza referencial: expuesta a inundaciones o movimientos en masa', 18], ['antec', 'Antecedente de afectación grave en el entorno de 200 m', 18],
   ['ppt_ene', 'Precipitación pronosticada enero 2027 (mm)', 15], ['niv_ene', 'Nivel de precipitación enero', 13],
   ['ppt_feb', 'Precipitación pronosticada febrero 2027 (mm)', 15], ['niv_feb', 'Nivel de precipitación febrero', 13],
-  ['prioridad', 'Prioridad de alerta', 13],
+  [(u) => (u.prior_ref === '-' ? 'Sin prioridad' : u.prior_ref), 'Prioridad de alerta', 13],
   ['adv_nivel', 'Nivel de advertencia INAMHI', 16], ['adv_crecida', 'En zona de crecida (INAMHI)', 13],
   ['gfm_inund', () => `Inundación por satélite cerca de la UA (GFM, ${fechaGfm()}); de 200 a 400 m puede afectar el acceso`, 22],
   ['x', 'X (UTM 17S)', 12], ['y', 'Y (UTM 17S)', 12], ['lat', 'Latitud', 11], ['lon', 'Longitud', 11], [() => UA_META.corte, 'Corte', 15],

@@ -40,7 +40,7 @@ export default {
   fuentes: [
     ['Advertencia meteorológica', 'INAMHI, advertencia n.º 95 (lluvias y tormentas), del 28/12/2026, 16:00, al 01/01/2027, 16:00; capa digital, con el nivel crítico según el PDF oficial. Alertas vigentes: servicios.inamhi.gob.ec/alertas.'],
     ['Estado de alerta', 'SNGR, alerta roja a nivel nacional.'],
-    ['Unidades de Atención', 'MTDH – SIIMTDH, corte noviembre 2026; exposición según la matriz UA_NOV26_AMENAZAS.'],
+    ['Unidades de Atención', 'MTDH – SIIMTDH, corte noviembre 2026; exposición según la matriz UA_NOV26_AMENAZAS_1 (susceptibilidad oficial y recurrencia de eventos, a 200 m).'],
     FUENTE_DPA, FUENTE_BASE,
   ],
   notas: [

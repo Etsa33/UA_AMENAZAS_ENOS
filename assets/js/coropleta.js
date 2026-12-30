@@ -1,4 +1,4 @@
-// Coropletas del número de UA expuestas por provincia, cantón o parroquia (apagadas al inicio; el número se ve al pasar el cursor).
+// Coropletas de amenaza referencial (no de susceptibilidad): número de UA expuestas por provincia, cantón o parroquia (apagadas al inicio; el número se ve al pasar el cursor).
 // Nivel según el filtro: nacional → provincias; provincia → sus cantones; cantón o parroquia → parroquias del cantón.
 // El clic para filtrar está en territorio.js.
 import { CONFIG, estado, cargar, esc, fmt } from './nucleo.js';
@@ -6,10 +6,10 @@ import { map, leyenda } from './mapa.js';
 import { dpa } from './interfaz.js';
 
 export const INDICADORES = {
-  inund: { nombre: 'Inundaciones', txt: 'UA expuestas a inundaciones', expuesta: (u) => ['Alta', 'Media'].includes(u.susc_inund) },
-  movma: { nombre: 'Movimientos en masa', txt: 'UA expuestas a movimientos en masa', expuesta: (u) => ['Muy Alta', 'Alta', 'Media'].includes(u.susc_movma) },
-  multi: { nombre: 'Multiamenaza (inundaciones o mov. en masa)', txt: 'UA expuestas (multiamenaza)', expuesta: (u) => u.multiamena === 'Sí' },
-  prio: { nombre: 'Prioridad muy alta y alta (con lluvia)', txt: 'UA con prioridad muy alta o alta', expuesta: (u) => u.prioridad === 'Muy alta' || u.prioridad === 'Alta' },
+  inund: { nombre: 'Amenaza referencial: inundaciones', txt: 'UA con amenaza referencial de inundaciones', expuesta: (u) => ['Alta', 'Media'].includes(u.ame_inu) },
+  movma: { nombre: 'Amenaza referencial: movimientos en masa', txt: 'UA con amenaza referencial de movimientos en masa', expuesta: (u) => ['Muy Alta', 'Alta', 'Media'].includes(u.ame_mm) },
+  multi: { nombre: 'Multiamenaza referencial (inundaciones o mov. en masa)', txt: 'UA con multiamenaza referencial', expuesta: (u) => u.multi_ref === 'Sí' },
+  prio: { nombre: 'Prioridad muy alta y alta (con lluvia)', txt: 'UA con prioridad muy alta o alta', expuesta: (u) => u.prior_ref === 'Muy alta' || u.prior_ref === 'Alta' },
 };
 const NIVEL = {
   prov: { fuente: 'provincias', campoGeo: 'DPA_PROVIN', campoUA: 'dpa_prov', lista: 'prov', etiqueta: 'provincia' },

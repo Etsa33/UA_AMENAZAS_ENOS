@@ -9,9 +9,9 @@ enos_caf_72_82_97.geojson,"CAF, áreas afectadas por El Niño 1972-73, 1982-83, 
 acciones_provincia.json,"MTDH, MTDH_datos_riesgos_2026-08-29_al_2026-12-08.xlsx, hoja Provincias",-,-,0.0,23,"brigadas, kits, bono (núcleos, monto, familias habilitadas, monto en articulación) por código de provincia",09_acciones_provincia.py
 viviendas_parroquia.json,"INEC, cartografía censal 2021 (viv_p) + susceptibilidad MAG 2024 y SNGR 2011 + parroquias MDG 2026",EPSG:32717,-,0.04,1052,"tot, inund. media/alta, mov. masa media/alta/muy alta, expuestas (por parroquia)",10_viviendas_expuestas.py: sin lotes vacíos ni equipamientos (Catálogo de Objetos Censales); punto en polígono; sin recurrencia.
 dpa_lista.json,MDG 17.07.2026,EPSG:4326,-,0.11,-,"códigos, nombres, extensión y punto de etiqueta de provincias, cantones y parroquias",05_listas_dpa.py
-ua.json,"MTDH, matriz UA_NOV26_AMENAZAS",EPSG:32717,-,6.6,9895,"atributos de la matriz (sin RUC, correos ni teléfonos) + lat, lon, advertencia, GFM y estado","01_ua_noviembre.py, 05_gfm.py y 06_control_datos_personales.py"
+ua.json,"MTDH, matriz UA_NOV26_AMENAZAS_1",EPSG:32717,-,6.6,9895,"atributos de la matriz (sin RUC, correos ni teléfonos) + lat, lon, advertencia, GFM y estado","01_ua_noviembre.py, 05_gfm.py, 08_amenaza_referencial.py y 06_control_datos_personales.py"
 advertencia_inamhi.geojson,"INAMHI, advertencia n.º 95",EPSG:4326,-,0.6,-,"no, year, type, start, end, level","Capa digital; nivel crítico según el PDF oficial"
 gfm_inundacion.geojson,"Copernicus GFM (Sentinel-1), 29/12/2026",EPSG:4326,-,8.3,11218,"prov, fecha, ha, pct","05_gfm.py: por provincia, la imagen más reciente con al menos 1 % evaluado; simplificación 12 m"
 eventos_sngr.json,"SNGR, matriz de eventos peligrosos, 29/08/2026 al 28/12/2026",EPSG:4326,-,1.0,3350,"id, fecha, amenaza, tipo, DPA, sector, afectación, familias damnificadas, lat/lon validadas",02_eventos_sngr.py; el mapa muestra los que tienen 10 o más familias damnificadas
-alojamientos_activos.json,"SNGR, SITREP 172, tabla 5.1",EPSG:4326,-,0.01,45,"nom, tipo, DPA, apertura, fam, per, ubic, lat, lon",04_alojamientos_activos.py; ubicación confirmada o referencial
-sitrep.json,"SNGR, SITREP 172 (29/12/2026, 11h30)",-,-,0.004,24,afectación por provincia,03_modulos_respuesta.py
+alojamientos_activos.json,"SNGR, SITREP 173, tabla 5.1",EPSG:4326,-,0.01,45,"nom, tipo, DPA, apertura, fam, per, ubic, lat, lon",04_alojamientos_activos.py; ubicación confirmada o referencial
+sitrep.json,"SNGR, SITREP 173 (29/12/2026, 15h09)",-,-,0.004,24,afectación por provincia,03_modulos_respuesta.py

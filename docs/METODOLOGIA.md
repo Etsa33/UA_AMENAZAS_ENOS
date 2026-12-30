@@ -11,13 +11,17 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 ## 2. Prevención: exposición de las Unidades de Atención
 
 - **Universo:** 9.895 UA del SIIMTDH con georreferenciación validada, corte noviembre 2026. La matriz de origen contiene 9 códigos repetidos (19 filas), pendientes de revisión.
-- **Exposición** (matriz UA_NOV26_AMENAZAS): una UA está expuesta si en un **radio de 200 m** hay susceptibilidad a **inundaciones** media o alta (MAGAP e IEE, 2015, 1:50.000) o a **movimientos en masa** media, alta o muy alta (SNGR, 2011). Se registra la categoría más alta.
-- **Resultado:** 7.263 UA expuestas (inundaciones 2.717; movimientos en masa 5.727; 1.181 con ambas). En 1.837 UA la inundación figura como «zona urbana sin evaluar», que no equivale a ausencia de amenaza.
-- **Prioridad:** muy alta 1.000; alta 2.108; vigilancia 4.155; acceso 1.030. Combina la exposición con la lluvia pronosticada para enero y febrero de 2027 (umbrales de 400 y 650 mm).
-- La capa de inundaciones que se dibuja es la edición 2024 del MAG: puede no coincidir con la categoría de una UA.
+- **Exposición** (matriz UA_NOV26_AMENAZAS_1): una UA está expuesta si en un **radio de 200 m** tiene **amenaza referencial** media o alta de **inundaciones**, o media, alta o muy alta de **movimientos en masa**.
+- **Amenaza referencial:** categoría más alta entre la susceptibilidad oficial (inundaciones: MAG, 2024, escala 1:25.000; movimientos en masa: SNGR, 2011) y la **recurrencia** de eventos de la SNGR (2017 al 28/12/2026). Un año calendario con eventos equivale a media; dos o más, a alta. La recurrencia nunca baja la categoría oficial. No calcula intensidad ni período de retorno.
+- **Resultado:** 7.698 UA expuestas (inundaciones 3.420; movimientos en masa 5.973; 1.695 con ambas). Solo con la susceptibilidad oficial son 6.773; la recurrencia agrega 925.
+- **No aplicable:** la capa de 2024 no clasifica áreas pobladas, cuerpos de agua, terrenos sin cobertura vegetal ni infraestructura. Son 5.158 UA; con la recurrencia, 1.295 tienen categoría media o alta y 3.863 siguen sin ella. No equivale a ausencia de amenaza.
+- **Antecedentes de damnificados o fallecidos** (514 UA): son del entorno de 200 m y no significan que la UA o sus usuarios hayan sido los afectados. No cambian la categoría.
+- **Prioridad:** muy alta 1.174; alta 2.122; vigilancia 4.402; vigilancia por lluvia 842 (UA sin amenaza media o superior identificada, pero con 400 mm o más; antes se llamaba «acceso»). Combina la exposición con la lluvia pronosticada para enero y febrero de 2027 (umbrales de 400 y 650 mm). En Galápagos, sin pronóstico, 10 UA expuestas quedan en vigilancia.
+- **Cambio de capa (30/12/2026):** por disposición institucional se usa la capa de inundaciones vigente (MAG, 2024) en lugar de la de 2015. Las cifras anteriores (7.263 UA expuestas) no son comparables.
+- Las zonas que se dibujan son solo las de susceptibilidad: una UA puede estar expuesta por la recurrencia aunque no tenga una zona de color cerca.
 - La capa de movimientos en masa se publica como imagen (celda de 100 m) por su tamaño; la exposición se calculó con el vector original.
 - Unidades de Atención agrupadas en círculos según la cercanía en pantalla; el aro indica la proporción de UA expuestas y no expuestas. Los números cambian con el acercamiento y no corresponden a un territorio.
-- Coropletas (apagadas al inicio): número de UA expuestas por provincia, cantón o parroquia, en tres categorías por cuantiles; en blanco, los territorios sin UA expuestas.
+- Coropletas (apagadas al inicio): amenaza referencial de inundaciones y de movimientos en masa, multiamenaza referencial y prioridad; no hay coropletas de susceptibilidad, que se ve solo como capa. Muestran el número de UA expuestas por provincia, cantón o parroquia, en tres categorías por cuantiles; en blanco, los territorios sin UA expuestas.
 - Filtro desde el mapa: el clic elige la provincia, el cantón o la parroquia cuyo límite contiene ese punto (geometrías simplificadas del MDG).
 - **Alojamientos vinculados al MTDH:** se identifican por el nombre del alojamiento (CNH, CDI/CIBV, centros gerontológicos, de discapacidad, MIES/MTDH): 77 de 2.852. No se publica su estado operativo, porque no está validado.
 
@@ -31,7 +35,7 @@ DGID – MTDH · diciembre 2026. Esta nota resume los criterios vigentes. Donde 
 
 Se muestra solo la inundación GFM. Los eventos SNGR con 10 o más familias damnificadas, los alojamientos activos y las UA se encienden con su casilla. Al elegir «Última semana», los eventos palpitan.
 
-- **Alojamientos activos:** tabla «Alojamientos Temporales Abiertos» del SITREP 172 (29/12/2026, 11h30): 45 alojamientos, 856 familias y 2.580 personas. Es la fuente que indica el visor El Niño de Alertas Ecuador. El SITREP no publica coordenadas: 15 se ubicaron con la base de alojamientos calificados de la SNGR (mismo nombre y cantón) y 30 tienen **ubicación referencial**, en el centro poblado de su parroquia o recinto.
+- **Alojamientos activos:** tabla «Alojamientos Temporales Abiertos» del SITREP 173 (29/12/2026, 15h09): 45 alojamientos, 845 familias y 2.546 personas. Es la fuente que indica el visor El Niño de Alertas Ecuador. El SITREP no publica coordenadas: 15 se ubicaron con la base de alojamientos calificados de la SNGR (mismo nombre y cantón) y 30 tienen **ubicación referencial**, en el centro poblado de su parroquia o recinto.
 - **Cifras nacionales y provinciales:** SITREP. **Por cantón y parroquia:** matriz de eventos, que es menos reciente.
 
 ### 4.1 Eventos SNGR (desde el 29/08/2026)

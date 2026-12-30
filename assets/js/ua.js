@@ -9,7 +9,7 @@ export async function cargarUA() {
   const d = await cargar('ua');
   UA_META = { corte: d.corte, fuente: d.fuente, adv: d.adv_no, gfm: d.gfm };
   UA = d.rows.map((r) => Object.fromEntries(d.fields.map((f, i) => [f, r[i]])));
-  UA.forEach((u) => { u.expuesta = u.multiamena === 'Sí'; });
+  UA.forEach((u) => { u.expuesta = u.multi_ref === 'Sí'; });
   return UA;
 }
 
