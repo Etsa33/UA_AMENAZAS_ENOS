@@ -55,7 +55,7 @@ const TXT = {
   bod: ['Bodegas', '<p>Lugares de almacenamiento informados por el MTDH. Se suman a los totales solo si marca esta opción.</p>'],
   dirp: ['Direcciones provinciales', '<p>Oficinas del MTDH en cada provincia. Se suman a los totales solo si marca esta opción.</p>'],
   tras: ['Traslados entre centros', `<p>Bienes enviados de un centro de acopio a otro. La flecha va del origen al destino.</p><p class="ay-n">No es una entrega a la población ni el recorrido por carretera.</p>`],
-  stockt: ['Kits en stock por territorio', '<p>Pinta cada territorio según los kits que tienen guardados sus centros de acopio. En blanco, los que no tienen kits.</p>'],
+  stockt: ['Kits en stock por territorio', '<p>Pinta cada territorio según los kits que tienen guardados sus centros de acopio. En blanco, los que no tienen kits.</p><p class="ay-n">Puede incluir kits estimados: 1 por cada 6 artículos sueltos de alimentación y aseo.</p>'],
   dem: ['Personas damnificadas y afectadas', `<p>Pinta cada provincia según el número de personas que reporta el SITREP de la SNGR. Puede ver la suma o cada grupo por separado.</p><p class="ay-n">Son cantidades de personas, no tasas por habitante.</p>`],
   entr: ['Entregas efectivas', '<p>Kits que ya se entregaron a la población. Mientras más grande la esfera, más kits.</p><p class="ay-n">La esfera va al centro del territorio, no en el lugar de la entrega.</p>'],
   orig: ['Origen de los bienes', `<p><b>Asistencia complementaria MTDH:</b> stock comprometido (planificado para entregar) y bienes de SENAE.</p><p><b>Juntos ante el Fenómeno de El Niño:</b> kits disponibles por provincia.</p>`],
